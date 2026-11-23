@@ -1,0 +1,5 @@
+Average speed: 5341.81% (200 seconds)
+ALSA lib seq_hw.c:466:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+Debug Build: Disabling input grab for -debug
+Debug Build: Disabling input grab for -debug
+Debug Build: Disabling input grab for -debug

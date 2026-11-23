@@ -1,0 +1,7 @@
+/build/
+/history/
+__pycache__/
+*.pyc
+*.tiled-session
+/roms/
+/a.out

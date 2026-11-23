@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reused LadyBug lessons</title><link rel="stylesheet" href="shared/css/wiki.css"></head>
+<body><main class="wiki-main"><h1>Reused LadyBug lessons</h1>
+<p>Source: E:/projects/ladybug/wiki/internal/implementation/lessons-learned.html and platform/sound.html, read 2026-10-03, repository HEAD 99e29b1e007b53ab35eeb153b55b1020ed1b66a9. Working files may differ from HEAD. The standalone tester was recovered from D:/retro/ladybug-worktrees/rsch-001/src/audio_tester; its Git worktree metadata points at the previous Windows location, so no clean commit identity is claimed.</p>
+<ul>
+<li>Separate authored source, generated artifacts and execution evidence. Prove live bytes before interpreting CPU behavior. Pengo's XRoar verifier compares every visible payload byte with the current ROM.</li>
+<li>Keep generated artifacts under build and retain small manifests, hashes and decisive evidence. Keep commercial program/system ROMs outside version control.</li>
+<li>Keep GMC tester code/data below $E000: only $C000–$DFFF is visible in the proven cartridge setup. Use multiple self-contained images when a library would overflow; padding a ROM does not extend its visible window.</li>
+<li>Force TY=0 cartridge visibility, enable SCS in GIME Init0, select cartridge sound through the PIAs, mute the physical PSG before enabling the audio master, then mute again. Preserve those operations from LadyBug's tested utility.</li>
+<li>Preserve delay between SN76489 writes. The recovered audio_write routine retains its four NOPs and call/return overhead.</li>
+<li>A tick wait must resume decoding when its decrement reaches zero. Pengo corrects the recovered tester's extra-tick wait behavior and checks every cue pointer/wait/active state in XRoar.</li>
+<li>Do not substitute DAC joystick scanning into a GMC keyboard loop: audio routing/muting during analog conversion can introduce audible interruption. This utility keeps LadyBug's keyboard matrix control.</li>
+<li>Keep the stack and mutable state below the framebuffer; MMU-off framebuffer $0800–$7FFF and stack $07FE are retained. The font now uses eight-byte glyphs expanded during menu rendering to reduce cartridge space.</li>
+<li>Before future banking work, declare mapping ownership. Code cannot dereference another physical owner through its own execution window. Install phase owners before calling shared addresses and verify bytes after handoffs.</li>
+<li>For future game rendering, complete all dynamic overlays before publishing the framebuffer. Test natural phase/input sequences as well as controlled states. Current arcade map verification proves extracted pixels, not future CoCo gameplay.</li>
+</ul><p>Reused project layout: src, scripts, assets/arcade, tiled, build, docs, wiki. The active LadyBug game engine, tickets, diagnostic worktrees and web monitor were not transplanted; their game-specific assumptions require separate design.</p>
+<p><a href="index.html">Pengo wiki</a></p></main></body></html>

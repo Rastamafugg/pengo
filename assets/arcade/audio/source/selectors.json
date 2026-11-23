@@ -1,0 +1,202 @@
+[
+  {
+    "id": 0,
+    "group": "music",
+    "selector": 0,
+    "table": 28672,
+    "pointer": 28896,
+    "label": "music-00"
+  },
+  {
+    "id": 1,
+    "group": "music",
+    "selector": 1,
+    "table": 28672,
+    "pointer": 29696,
+    "label": "music-01"
+  },
+  {
+    "id": 2,
+    "group": "music",
+    "selector": 2,
+    "table": 28672,
+    "pointer": 32000,
+    "label": "music-02"
+  },
+  {
+    "id": 3,
+    "group": "music",
+    "selector": 3,
+    "table": 28672,
+    "pointer": 29312,
+    "label": "music-03"
+  },
+  {
+    "id": 4,
+    "group": "music",
+    "selector": 4,
+    "table": 28672,
+    "pointer": 30592,
+    "label": "music-04"
+  },
+  {
+    "id": 5,
+    "group": "music",
+    "selector": 5,
+    "table": 28672,
+    "pointer": 29824,
+    "label": "music-05"
+  },
+  {
+    "id": 6,
+    "group": "music",
+    "selector": 6,
+    "table": 28672,
+    "pointer": 28927,
+    "label": "music-06"
+  },
+  {
+    "id": 7,
+    "group": "music",
+    "selector": 7,
+    "table": 28672,
+    "pointer": 30080,
+    "label": "music-07"
+  },
+  {
+    "id": 8,
+    "group": "music",
+    "selector": 8,
+    "table": 28672,
+    "pointer": 30720,
+    "label": "music-08"
+  },
+  {
+    "id": 9,
+    "group": "music",
+    "selector": 9,
+    "table": 28672,
+    "pointer": 32384,
+    "label": "music-09"
+  },
+  {
+    "id": 10,
+    "group": "effect-a",
+    "selector": 1,
+    "table": 28768,
+    "pointer": 29120,
+    "label": "effect-a-01"
+  },
+  {
+    "id": 11,
+    "group": "effect-a",
+    "selector": 2,
+    "table": 28768,
+    "pointer": 29232,
+    "label": "effect-a-02"
+  },
+  {
+    "id": 12,
+    "group": "effect-a",
+    "selector": 3,
+    "table": 28768,
+    "pointer": 29264,
+    "label": "effect-a-03"
+  },
+  {
+    "id": 13,
+    "group": "effect-a",
+    "selector": 4,
+    "table": 28768,
+    "pointer": 29504,
+    "label": "effect-a-04"
+  },
+  {
+    "id": 14,
+    "group": "effect-a",
+    "selector": 5,
+    "table": 28768,
+    "pointer": 29584,
+    "label": "effect-a-05"
+  },
+  {
+    "id": 15,
+    "group": "effect-a",
+    "selector": 6,
+    "table": 28768,
+    "pointer": 29152,
+    "label": "effect-a-06"
+  },
+  {
+    "id": 16,
+    "group": "effect-a",
+    "selector": 7,
+    "table": 28768,
+    "pointer": 28927,
+    "label": "effect-a-07"
+  },
+  {
+    "id": 17,
+    "group": "effect-b",
+    "selector": 1,
+    "table": 28784,
+    "pointer": 28928,
+    "label": "effect-b-01"
+  },
+  {
+    "id": 18,
+    "group": "effect-b",
+    "selector": 2,
+    "table": 28784,
+    "pointer": 30528,
+    "label": "effect-b-02"
+  },
+  {
+    "id": 19,
+    "group": "effect-b",
+    "selector": 3,
+    "table": 28784,
+    "pointer": 28992,
+    "label": "effect-b-03"
+  },
+  {
+    "id": 20,
+    "group": "effect-b",
+    "selector": 4,
+    "table": 28784,
+    "pointer": 29472,
+    "label": "effect-b-04"
+  },
+  {
+    "id": 21,
+    "group": "effect-b",
+    "selector": 5,
+    "table": 28784,
+    "pointer": 29632,
+    "label": "effect-b-05"
+  },
+  {
+    "id": 22,
+    "group": "effect-b",
+    "selector": 6,
+    "table": 28784,
+    "pointer": 29168,
+    "label": "effect-b-06"
+  },
+  {
+    "id": 23,
+    "group": "effect-b",
+    "selector": 7,
+    "table": 28784,
+    "pointer": 29152,
+    "label": "effect-b-07"
+  },
+  {
+    "id": 24,
+    "group": "effect-b",
+    "selector": 8,
+    "table": 28784,
+    "pointer": 28927,
+    "label": "effect-b-08"
+  }
+]

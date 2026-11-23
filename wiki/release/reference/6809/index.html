@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6809 Instruction Set — Ladybug</title>
+  <link rel="stylesheet" href="../../../shared/css/wiki.css">
+</head>
+<body>
+<div class="wiki-shell">
+  <nav class="wiki-nav">
+    <a href="../../../index.html">← Wiki home</a>
+    <a href="../index.html">Reference</a>
+  </nav>
+  <main class="wiki-main">
+    <header class="wiki-header">
+      <p class="wiki-eyebrow">Reference · 6809</p>
+      <h1>6809 Instruction Set</h1>
+      <p class="wiki-meta">
+        Every Motorola 6809 mnemonic, one page each. (6309-only
+        instructions are documented separately.)
+      </p>
+    </header>
+
+    <section>
+      <h2>Companion pages</h2>
+      <ul class="wiki-cards">
+        <li>
+          <a href="./addressing-modes.html">Addressing modes</a>
+          <p class="card-meta">Inherent, immediate, direct, extended, indexed (with full post-byte table), relative.</p>
+        </li>
+        <li>
+          <a href="./registers.html">Registers</a>
+          <p class="card-meta">A, B, D, X, Y, U, S, PC, DP, CC.</p>
+        </li>
+        <li>
+          <a href="./condition-codes.html">Condition codes</a>
+          <p class="card-meta">E F H I N Z V C — semantics, masking, push/pull semantics.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 id="load-store">Load / Store</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th><th>Flags</th></tr></thead>
+        <tbody>
+          <tr><td><a href="lda.html"><code>LDA</code></a></td><td>A &larr; (M)</td><td>NZ V0</td></tr>
+          <tr><td><a href="ldb.html"><code>LDB</code></a></td><td>B &larr; (M)</td><td>NZ V0</td></tr>
+          <tr><td><a href="ldd.html"><code>LDD</code></a></td><td>D &larr; (M:M+1)</td><td>NZ V0</td></tr>
+          <tr><td><a href="ldx.html"><code>LDX</code></a></td><td>X &larr; (M:M+1)</td><td>NZ V0</td></tr>
+          <tr><td><a href="ldy.html"><code>LDY</code></a></td><td>Y &larr; (M:M+1)</td><td>NZ V0</td></tr>
+          <tr><td><a href="ldu.html"><code>LDU</code></a></td><td>U &larr; (M:M+1)</td><td>NZ V0</td></tr>
+          <tr><td><a href="lds.html"><code>LDS</code></a></td><td>S &larr; (M:M+1)</td><td>NZ V0</td></tr>
+          <tr><td><a href="sta.html"><code>STA</code></a></td><td>M &larr; A</td><td>NZ V0</td></tr>
+          <tr><td><a href="stb.html"><code>STB</code></a></td><td>M &larr; B</td><td>NZ V0</td></tr>
+          <tr><td><a href="std.html"><code>STD</code></a></td><td>M:M+1 &larr; D</td><td>NZ V0</td></tr>
+          <tr><td><a href="stx.html"><code>STX</code></a></td><td>M:M+1 &larr; X</td><td>NZ V0</td></tr>
+          <tr><td><a href="sty.html"><code>STY</code></a></td><td>M:M+1 &larr; Y</td><td>NZ V0</td></tr>
+          <tr><td><a href="stu.html"><code>STU</code></a></td><td>M:M+1 &larr; U</td><td>NZ V0</td></tr>
+          <tr><td><a href="sts.html"><code>STS</code></a></td><td>M:M+1 &larr; S</td><td>NZ V0</td></tr>
+          <tr><td><a href="leax.html"><code>LEAX</code></a></td><td>X &larr; EA</td><td>Z (X,Y only)</td></tr>
+          <tr><td><a href="leay.html"><code>LEAY</code></a></td><td>Y &larr; EA</td><td>Z</td></tr>
+          <tr><td><a href="leas.html"><code>LEAS</code></a></td><td>S &larr; EA</td><td>–</td></tr>
+          <tr><td><a href="leau.html"><code>LEAU</code></a></td><td>U &larr; EA</td><td>–</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="arithmetic">Arithmetic</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th><th>Flags</th></tr></thead>
+        <tbody>
+          <tr><td><a href="adda.html"><code>ADDA</code></a></td><td>A &larr; A + (M)</td><td>H NZ VC</td></tr>
+          <tr><td><a href="addb.html"><code>ADDB</code></a></td><td>B &larr; B + (M)</td><td>H NZ VC</td></tr>
+          <tr><td><a href="addd.html"><code>ADDD</code></a></td><td>D &larr; D + (M:M+1)</td><td>NZ VC</td></tr>
+          <tr><td><a href="adca.html"><code>ADCA</code></a></td><td>A &larr; A + (M) + C</td><td>H NZ VC</td></tr>
+          <tr><td><a href="adcb.html"><code>ADCB</code></a></td><td>B &larr; B + (M) + C</td><td>H NZ VC</td></tr>
+          <tr><td><a href="suba.html"><code>SUBA</code></a></td><td>A &larr; A &minus; (M)</td><td>NZ VC</td></tr>
+          <tr><td><a href="subb.html"><code>SUBB</code></a></td><td>B &larr; B &minus; (M)</td><td>NZ VC</td></tr>
+          <tr><td><a href="subd.html"><code>SUBD</code></a></td><td>D &larr; D &minus; (M:M+1)</td><td>NZ VC</td></tr>
+          <tr><td><a href="sbca.html"><code>SBCA</code></a></td><td>A &larr; A &minus; (M) &minus; C</td><td>NZ VC</td></tr>
+          <tr><td><a href="sbcb.html"><code>SBCB</code></a></td><td>B &larr; B &minus; (M) &minus; C</td><td>NZ VC</td></tr>
+          <tr><td><a href="mul.html"><code>MUL</code></a></td><td>D &larr; A &times; B (unsigned)</td><td>Z C</td></tr>
+          <tr><td><a href="abx.html"><code>ABX</code></a></td><td>X &larr; X + B (unsigned)</td><td>–</td></tr>
+          <tr><td><a href="neg.html"><code>NEG / NEGA / NEGB</code></a></td><td>two's-complement negate</td><td>NZ VC</td></tr>
+          <tr><td><a href="dec.html"><code>DEC / DECA / DECB</code></a></td><td>operand &larr; operand &minus; 1</td><td>NZ V</td></tr>
+          <tr><td><a href="inc.html"><code>INC / INCA / INCB</code></a></td><td>operand &larr; operand + 1</td><td>NZ V</td></tr>
+          <tr><td><a href="daa.html"><code>DAA</code></a></td><td>decimal adjust A after BCD add</td><td>NZ C</td></tr>
+          <tr><td><a href="sex.html"><code>SEX</code></a></td><td>sign-extend B into A (D = sign-extended B)</td><td>NZ</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="logical">Logical</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th><th>Flags</th></tr></thead>
+        <tbody>
+          <tr><td><a href="anda.html"><code>ANDA</code></a> / <a href="andb.html"><code>ANDB</code></a></td><td>r &larr; r AND (M)</td><td>NZ V0</td></tr>
+          <tr><td><a href="andcc.html"><code>ANDCC</code></a></td><td>CC &larr; CC AND #imm</td><td>per mask</td></tr>
+          <tr><td><a href="ora.html"><code>ORA</code></a> / <a href="orb.html"><code>ORB</code></a></td><td>r &larr; r OR (M)</td><td>NZ V0</td></tr>
+          <tr><td><a href="orcc.html"><code>ORCC</code></a></td><td>CC &larr; CC OR #imm</td><td>per mask</td></tr>
+          <tr><td><a href="eora.html"><code>EORA</code></a> / <a href="eorb.html"><code>EORB</code></a></td><td>r &larr; r XOR (M)</td><td>NZ V0</td></tr>
+          <tr><td><a href="com.html"><code>COM / COMA / COMB</code></a></td><td>one's-complement</td><td>NZ V0 C1</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="shift-rotate">Shift / Rotate</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th><th>Flags</th></tr></thead>
+        <tbody>
+          <tr><td><a href="asl.html"><code>ASL / ASLA / ASLB</code></a></td><td>arithmetic shift left (= LSL)</td><td>NZ VC</td></tr>
+          <tr><td><a href="asr.html"><code>ASR / ASRA / ASRB</code></a></td><td>arithmetic shift right (preserve sign)</td><td>NZ C</td></tr>
+          <tr><td><a href="lsr.html"><code>LSR / LSRA / LSRB</code></a></td><td>logical shift right</td><td>N0 Z C</td></tr>
+          <tr><td><a href="rol.html"><code>ROL / ROLA / ROLB</code></a></td><td>rotate left through carry</td><td>NZ VC</td></tr>
+          <tr><td><a href="ror.html"><code>ROR / RORA / RORB</code></a></td><td>rotate right through carry</td><td>NZ C</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="compare-test">Compare / Test</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th><th>Flags</th></tr></thead>
+        <tbody>
+          <tr><td><a href="cmpa.html"><code>CMPA</code></a> / <a href="cmpb.html"><code>CMPB</code></a></td><td>r &minus; (M) (discard result)</td><td>NZ VC</td></tr>
+          <tr><td><a href="cmpd.html"><code>CMPD</code></a> / <a href="cmpx.html"><code>CMPX</code></a> / <a href="cmpy.html"><code>CMPY</code></a> / <a href="cmps.html"><code>CMPS</code></a> / <a href="cmpu.html"><code>CMPU</code></a></td><td>16-bit compare</td><td>NZ VC</td></tr>
+          <tr><td><a href="bita.html"><code>BITA</code></a> / <a href="bitb.html"><code>BITB</code></a></td><td>r AND (M) (discard result)</td><td>NZ V0</td></tr>
+          <tr><td><a href="tst.html"><code>TST / TSTA / TSTB</code></a></td><td>set flags from operand</td><td>NZ V0</td></tr>
+          <tr><td><a href="clr.html"><code>CLR / CLRA / CLRB</code></a></td><td>operand &larr; 0</td><td>N0 Z1 V0 C0</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="branch-short">Branch — short (8-bit offset)</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Condition</th></tr></thead>
+        <tbody>
+          <tr><td><a href="bra.html"><code>BRA</code></a></td><td>always</td></tr>
+          <tr><td><a href="brn.html"><code>BRN</code></a></td><td>never (useful as a placeholder)</td></tr>
+          <tr><td><a href="beq.html"><code>BEQ</code></a> / <a href="bne.html"><code>BNE</code></a></td><td>Z = 1 / Z = 0</td></tr>
+          <tr><td><a href="bhi.html"><code>BHI</code></a> / <a href="bls.html"><code>BLS</code></a></td><td>unsigned higher / lower-or-same</td></tr>
+          <tr><td><a href="bcc.html"><code>BCC / BHS</code></a></td><td>C = 0 (carry clear / unsigned higher-or-same)</td></tr>
+          <tr><td><a href="bcs.html"><code>BCS / BLO</code></a></td><td>C = 1 (carry set / unsigned lower)</td></tr>
+          <tr><td><a href="bpl.html"><code>BPL</code></a> / <a href="bmi.html"><code>BMI</code></a></td><td>N = 0 / N = 1</td></tr>
+          <tr><td><a href="bvc.html"><code>BVC</code></a> / <a href="bvs.html"><code>BVS</code></a></td><td>V = 0 / V = 1</td></tr>
+          <tr><td><a href="bge.html"><code>BGE</code></a> / <a href="blt.html"><code>BLT</code></a></td><td>signed &ge; / &lt;</td></tr>
+          <tr><td><a href="bgt.html"><code>BGT</code></a> / <a href="ble.html"><code>BLE</code></a></td><td>signed &gt; / &le;</td></tr>
+          <tr><td><a href="bsr.html"><code>BSR</code></a></td><td>branch to subroutine</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="branch-long">Branch — long (16-bit offset)</h2>
+      <p>
+        Each short branch above has a long-form equivalent prefixed with
+        <code>L</code>. Long branches use a 16-bit signed offset (and, except
+        <code>LBRA</code>/<code>LBSR</code>, a <code>$10</code> page prefix) so
+        they can reach anywhere in the 64K address space.
+      </p>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Condition</th></tr></thead>
+        <tbody>
+          <tr><td><a href="lbra.html"><code>LBRA</code></a></td><td>always</td></tr>
+          <tr><td><a href="lbrn.html"><code>LBRN</code></a></td><td>never</td></tr>
+          <tr><td><a href="lbeq.html"><code>LBEQ</code></a> / <a href="lbne.html"><code>LBNE</code></a></td><td>Z = 1 / Z = 0</td></tr>
+          <tr><td><a href="lbhi.html"><code>LBHI</code></a> / <a href="lbls.html"><code>LBLS</code></a></td><td>unsigned higher / lower-or-same</td></tr>
+          <tr><td><a href="lbcc.html"><code>LBCC / LBHS</code></a></td><td>C = 0 (carry clear / unsigned higher-or-same)</td></tr>
+          <tr><td><a href="lbcs.html"><code>LBCS / LBLO</code></a></td><td>C = 1 (carry set / unsigned lower)</td></tr>
+          <tr><td><a href="lbpl.html"><code>LBPL</code></a> / <a href="lbmi.html"><code>LBMI</code></a></td><td>N = 0 / N = 1</td></tr>
+          <tr><td><a href="lbvc.html"><code>LBVC</code></a> / <a href="lbvs.html"><code>LBVS</code></a></td><td>V = 0 / V = 1</td></tr>
+          <tr><td><a href="lbge.html"><code>LBGE</code></a> / <a href="lblt.html"><code>LBLT</code></a></td><td>signed &ge; / &lt;</td></tr>
+          <tr><td><a href="lbgt.html"><code>LBGT</code></a> / <a href="lble.html"><code>LBLE</code></a></td><td>signed &gt; / &le;</td></tr>
+          <tr><td><a href="lbsr.html"><code>LBSR</code></a></td><td>long branch to subroutine</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="jump-subroutine">Jump / Subroutine / Interrupt</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th></tr></thead>
+        <tbody>
+          <tr><td><a href="jmp.html"><code>JMP</code></a></td><td>PC &larr; EA</td></tr>
+          <tr><td><a href="jsr.html"><code>JSR</code></a></td><td>push PC, PC &larr; EA</td></tr>
+          <tr><td><a href="rts.html"><code>RTS</code></a></td><td>PC &larr; pulled from S</td></tr>
+          <tr><td><a href="rti.html"><code>RTI</code></a></td><td>return from interrupt</td></tr>
+          <tr><td><a href="swi.html"><code>SWI / SWI2 / SWI3</code></a></td><td>software interrupt</td></tr>
+          <tr><td><a href="nop.html"><code>NOP</code></a></td><td>no operation (2 cycles)</td></tr>
+          <tr><td><a href="sync.html"><code>SYNC</code></a></td><td>halt until interrupt</td></tr>
+          <tr><td><a href="cwai.html"><code>CWAI</code></a></td><td>clear CC bits, wait for interrupt</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="stack">Stack</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th></tr></thead>
+        <tbody>
+          <tr><td><a href="pshs.html"><code>PSHS</code></a></td><td>push register set to S</td></tr>
+          <tr><td><a href="pshu.html"><code>PSHU</code></a></td><td>push register set to U</td></tr>
+          <tr><td><a href="puls.html"><code>PULS</code></a></td><td>pull register set from S</td></tr>
+          <tr><td><a href="pulu.html"><code>PULU</code></a></td><td>pull register set from U</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="register-transfer">Register transfer</h2>
+      <table class="wiki-table">
+        <thead><tr><th>Mnemonic</th><th>Operation</th></tr></thead>
+        <tbody>
+          <tr><td><a href="tfr.html"><code>TFR</code></a></td><td>transfer one register to another</td></tr>
+          <tr><td><a href="exg.html"><code>EXG</code></a></td><td>exchange two registers</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer class="wiki-footer">
+      <p>
+        Reference: Motorola <em>MC6809E HMOS 8-Bit Microprocessor</em> data
+        sheet; Tepolt, <em>Assembly Language Programming for the Color
+        Computer</em> (Spectral Associates).
+      </p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

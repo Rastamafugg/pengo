@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<tileset version="1.10" name="coco-pengo-aurora" tilewidth="8" tileheight="8" tilecount="170" columns="16"><image source="../assets/coco/aurora.png" width="128" height="88" /></tileset>

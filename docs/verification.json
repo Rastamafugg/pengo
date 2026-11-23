@@ -1,0 +1,630 @@
+{
+  "date": "2026-10-04",
+  "asset_checks": {
+    "status": "pass",
+    "screen_count": 7,
+    "composed_pixel_mismatches": 0,
+    "cue_selector_count": 25,
+    "libraries": [
+      {
+        "group": "music",
+        "payload_bytes": 5183,
+        "visible_margin": 3009,
+        "rom_sha256": "62ba624eef68a6345202b3ccaf6a389ea03bf50a4de8cf2954dce6f8a1e85dcf",
+        "cues": [
+          {
+            "id": 0,
+            "ticks": 15,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 1,
+            "ticks": 271,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 2,
+            "ticks": 161,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 3,
+            "ticks": 121,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 4,
+            "ticks": 209,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 5,
+            "ticks": 161,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 6,
+            "ticks": 5,
+            "max_writes_per_tick": 9
+          }
+        ]
+      },
+      {
+        "group": "music-07",
+        "payload_bytes": 5045,
+        "visible_margin": 3147,
+        "rom_sha256": "2f94889a8519383658ae05370e189ebc1c8f8dc8f437be6ae85c2f557f4ba06c",
+        "cues": [
+          {
+            "id": 7,
+            "ticks": 763,
+            "max_writes_per_tick": 9
+          }
+        ]
+      },
+      {
+        "group": "music-08",
+        "payload_bytes": 4349,
+        "visible_margin": 3843,
+        "rom_sha256": "3babd44481dd32d4d16b2fb1edf51e2711664fdd13c47b3101ecd380730da6fc",
+        "cues": [
+          {
+            "id": 8,
+            "ticks": 576,
+            "max_writes_per_tick": 9
+          }
+        ]
+      },
+      {
+        "group": "music-09",
+        "payload_bytes": 6109,
+        "visible_margin": 2083,
+        "rom_sha256": "ef9cd69a249ac853813e1ca5d115fd20689285e81b587f3ce96b4e6e588b3d1d",
+        "cues": [
+          {
+            "id": 9,
+            "ticks": 1561,
+            "max_writes_per_tick": 9
+          }
+        ]
+      },
+      {
+        "group": "effect-a",
+        "payload_bytes": 2862,
+        "visible_margin": 5330,
+        "rom_sha256": "37f2a12459df8985716839f1138c1318745f3bd7bbd1650fc6b0eaa93725f56e",
+        "cues": [
+          {
+            "id": 10,
+            "ticks": 29,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 11,
+            "ticks": 36,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 12,
+            "ticks": 21,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 13,
+            "ticks": 20,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 14,
+            "ticks": 16,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 15,
+            "ticks": 385,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 16,
+            "ticks": 5,
+            "max_writes_per_tick": 9
+          }
+        ]
+      },
+      {
+        "group": "effect-b",
+        "payload_bytes": 3418,
+        "visible_margin": 4774,
+        "rom_sha256": "6115d67a1a53302fe898dcf623ea6dc28493bd8b262b4a09c2aa4ffdc867c3e5",
+        "cues": [
+          {
+            "id": 17,
+            "ticks": 65,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 18,
+            "ticks": 28,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 19,
+            "ticks": 49,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 20,
+            "ticks": 33,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 21,
+            "ticks": 13,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 22,
+            "ticks": 31,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 23,
+            "ticks": 385,
+            "max_writes_per_tick": 9
+          },
+          {
+            "id": 24,
+            "ticks": 5,
+            "max_writes_per_tick": 9
+          }
+        ]
+      }
+    ],
+    "hardware_listening": "not performed"
+  },
+  "xroar_checks": {
+    "status": "pass",
+    "live_rom_identity": true,
+    "rom_sha256": {
+      "music": "62ba624eef68a6345202b3ccaf6a389ea03bf50a4de8cf2954dce6f8a1e85dcf",
+      "music-07": "2f94889a8519383658ae05370e189ebc1c8f8dc8f437be6ae85c2f557f4ba06c",
+      "music-08": "3babd44481dd32d4d16b2fb1edf51e2711664fdd13c47b3101ecd380730da6fc",
+      "music-09": "ef9cd69a249ac853813e1ca5d115fd20689285e81b587f3ce96b4e6e588b3d1d",
+      "effect-a": "37f2a12459df8985716839f1138c1318745f3bd7bbd1650fc6b0eaa93725f56e",
+      "effect-b": "6115d67a1a53302fe898dcf623ea6dc28493bd8b262b4a09c2aa4ffdc867c3e5"
+    },
+    "all_selector_first_psg_writes": [
+      {
+        "group": "music",
+        "cue_id": 0,
+        "first_psg_writes": [
+          131,
+          18,
+          149,
+          163,
+          18,
+          181,
+          195,
+          18,
+          213
+        ],
+        "verified_service_ticks": 16,
+        "status": "pass"
+      },
+      {
+        "group": "music",
+        "cue_id": 1,
+        "first_psg_writes": [
+          128,
+          41,
+          150,
+          168,
+          32,
+          182,
+          195,
+          27,
+          214
+        ],
+        "verified_service_ticks": 272,
+        "status": "pass"
+      },
+      {
+        "group": "music",
+        "cue_id": 2,
+        "first_psg_writes": [
+          128,
+          41,
+          147,
+          168,
+          32,
+          179,
+          195,
+          27,
+          211
+        ],
+        "verified_service_ticks": 162,
+        "status": "pass"
+      },
+      {
+        "group": "music",
+        "cue_id": 3,
+        "first_psg_writes": [
+          143,
+          63,
+          150,
+          175,
+          63,
+          182,
+          199,
+          54,
+          214
+        ],
+        "verified_service_ticks": 122,
+        "status": "pass"
+      },
+      {
+        "group": "music",
+        "cue_id": 4,
+        "first_psg_writes": [
+          128,
+          41,
+          147,
+          167,
+          20,
+          179,
+          199,
+          20,
+          211
+        ],
+        "verified_service_ticks": 210,
+        "status": "pass"
+      },
+      {
+        "group": "music",
+        "cue_id": 5,
+        "first_psg_writes": [
+          131,
+          27,
+          148,
+          175,
+          63,
+          180,
+          195,
+          27,
+          212
+        ],
+        "verified_service_ticks": 162,
+        "status": "pass"
+      },
+      {
+        "group": "music",
+        "cue_id": 6,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 6,
+        "status": "pass"
+      },
+      {
+        "group": "music-07",
+        "cue_id": 7,
+        "first_psg_writes": [
+          139,
+          21,
+          150,
+          163,
+          27,
+          182,
+          203,
+          21,
+          214
+        ],
+        "verified_service_ticks": 764,
+        "status": "pass"
+      },
+      {
+        "group": "music-08",
+        "cue_id": 8,
+        "first_psg_writes": [
+          129,
+          6,
+          148,
+          168,
+          32,
+          182,
+          207,
+          63,
+          214
+        ],
+        "verified_service_ticks": 577,
+        "status": "pass"
+      },
+      {
+        "group": "music-09",
+        "cue_id": 9,
+        "first_psg_writes": [
+          141,
+          3,
+          147,
+          165,
+          61,
+          179,
+          197,
+          61,
+          211
+        ],
+        "verified_service_ticks": 1562,
+        "status": "pass"
+      },
+      {
+        "group": "effect-a",
+        "cue_id": 10,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          167,
+          20,
+          176,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 30,
+        "status": "pass"
+      },
+      {
+        "group": "effect-a",
+        "cue_id": 11,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          175,
+          63,
+          176,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 37,
+        "status": "pass"
+      },
+      {
+        "group": "effect-a",
+        "cue_id": 12,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          163,
+          10,
+          176,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 22,
+        "status": "pass"
+      },
+      {
+        "group": "effect-a",
+        "cue_id": 13,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          175,
+          63,
+          176,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 21,
+        "status": "pass"
+      },
+      {
+        "group": "effect-a",
+        "cue_id": 14,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          174,
+          2,
+          176,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 17,
+        "status": "pass"
+      },
+      {
+        "group": "effect-a",
+        "cue_id": 15,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          175,
+          63,
+          176,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 386,
+        "status": "pass"
+      },
+      {
+        "group": "effect-a",
+        "cue_id": 16,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 6,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 17,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          194,
+          12,
+          210
+        ],
+        "verified_service_ticks": 66,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 18,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          199,
+          20,
+          210
+        ],
+        "verified_service_ticks": 29,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 19,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          207,
+          63,
+          208
+        ],
+        "verified_service_ticks": 50,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 20,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          192,
+          41,
+          211
+        ],
+        "verified_service_ticks": 34,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 21,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          192,
+          41,
+          208
+        ],
+        "verified_service_ticks": 14,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 22,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          192,
+          41,
+          210
+        ],
+        "verified_service_ticks": 32,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 23,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          207,
+          63,
+          208
+        ],
+        "verified_service_ticks": 386,
+        "status": "pass"
+      },
+      {
+        "group": "effect-b",
+        "cue_id": 24,
+        "first_psg_writes": [
+          129,
+          0,
+          159,
+          161,
+          0,
+          191,
+          193,
+          0,
+          223
+        ],
+        "verified_service_ticks": 6,
+        "status": "pass"
+      }
+    ],
+    "limitations": "Pending IDs injected; physical key press and hardware listening not tested."
+  },
+  "capture_repeat": {
+    "first_sha256": "1d28ad2620e1d3a612adc00c289a98d1c6d329c717ea637c22c084dc6fdbebe9",
+    "repeat_sha256": "1d28ad2620e1d3a612adc00c289a98d1c6d329c717ea637c22c084dc6fdbebe9",
+    "match": true
+  }
+}

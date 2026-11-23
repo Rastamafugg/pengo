@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEX — Sign Extend B into A — 6809 — Ladybug</title>
+  <link rel="stylesheet" href="../../../shared/css/wiki.css">
+</head>
+<body>
+<div class="wiki-shell">
+  <nav class="wiki-nav">
+    <a href="../../../index.html">← Wiki home</a>
+    <a href="../index.html">Reference</a>
+    <a href="./index.html">6809 ISA</a>
+  </nav>
+  <main class="wiki-main">
+    <header class="wiki-header">
+      <p class="wiki-eyebrow">6809 · Arithmetic</p>
+      <h1>SEX — Sign Extend B into A</h1>
+      <p class="wiki-meta">A &larr; (bit 7 of B) repeated; D = sign-extended B</p>
+    </header>
+
+    <section class="isa-syntax-block"><pre>SEX</pre></section>
+
+    <section>
+      <h2>Description</h2>
+      <p>
+        Sign-extends <code>B</code> into <code>A</code>: if bit 7 of B is set,
+        A is set to <code>$FF</code>, otherwise A is cleared to <code>$00</code>.
+        After SEX, <code>D</code> holds the signed 16-bit equivalent of the
+        original 8-bit B.
+      </p>
+      <p>
+        Common before <a href="addd.html">ADDD</a>, <a href="subd.html">SUBD</a>,
+        or 16-bit indexed offsets when the value started as a signed byte.
+      </p>
+    </section>
+
+    <section>
+      <h2>Condition codes</h2>
+      <table class="isa-flags-table">
+        <thead><tr><th>E</th><th>F</th><th>H</th><th>I</th><th>N</th><th>Z</th><th>V</th><th>C</th></tr></thead>
+        <tbody><tr><td>–</td><td>–</td><td>–</td><td>–</td><td>&#x2195;</td><td>&#x2195;</td><td>0</td><td>–</td></tr></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Addressing modes</h2>
+      <table class="isa-modes-table">
+        <thead><tr><th>Mode</th><th>Syntax</th><th>Opcode</th><th>~</th><th>#</th></tr></thead>
+        <tbody>
+          <tr><td>Inherent</td><td><code>SEX</code></td><td>1D</td><td>2</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Examples</h2>
+<pre><code>        LDB   delta        * signed byte
+        SEX                * D = signed 16-bit delta
+        ADDD  &lt;pos         * pos += delta
+        STD   &lt;pos
+</code></pre>
+    </section>
+
+    <section class="isa-see-also">
+      <h2>See also</h2>
+      <p>
+        <a href="ldb.html">LDB</a>
+        <a href="addd.html">ADDD</a>
+        <a href="subd.html">SUBD</a>
+        <a href="tfr.html">TFR</a>
+      </p>
+    </section>
+
+    <footer class="wiki-footer"><p>Tepolt; Motorola MC6809E data sheet.</p></footer>
+  </main>
+</div>
+</body>
+</html>

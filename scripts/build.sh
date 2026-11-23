@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT"
+case "${1:-build}" in
+  coco-screens)
+    python3 scripts/build_coco_screens.py
+    python3 scripts/verify_coco_screens.py
+    ;;
+  extract)
+    python3 scripts/extract_arcade_gfx.py
+    python3 scripts/capture_arcade.py
+    python3 scripts/export_screens.py
+    python3 scripts/capture_arcade.py --frames 9000 --coin-frame 1200 --start-frame 1230 \
+      --easy --five-lives --input-plan idle --score-tens 2001 --score-frame 1630 \
+      --samples 7320 --sample-interval 0 --out build/highscore-capture
+    python3 scripts/export_screens.py --capture-dir build/highscore-capture \
+      --screens-json scripts/screen_frames/highscore-entry.json --append-manifest
+    python3 scripts/capture_arcade.py --frames 15000 --coin-frame 1200 --start-frame 1230 \
+      --easy --five-lives --rack-test --input-plan idle \
+      --samples 2400,3840,5280,6720,8160,9360,10800,12000 --sample-interval 0 \
+      --out build/intermission-capture
+    python3 scripts/export_screens.py --capture-dir build/intermission-capture \
+      --screens-json scripts/screen_frames/intermissions.json --append-manifest
+    python3 scripts/analyze_intermission_sprites.py --capture-dir build/intermission-capture \
+      --out build/intermission-capture/intermission-actors.json
+    python3 scripts/build_intermission_overview.py
+    python3 scripts/capture_cues.py
+    "$0" build
+    ;;
+  build|audio-tester)
+    python3 scripts/build_audio.py
+    for group in music music-07 music-08 music-09 effect-a effect-b; do
+      lwasm -9 --format=raw --output="build/audio/$group/audio-tester.rom" \
+        --list="build/audio/$group/audio-tester.lst" --symbols \
+        --map="build/audio/$group/audio-tester.map" \
+        -I "$ROOT/build/audio/$group" -I "$ROOT/src/audio_tester" src/audio_tester/main.s
+    done
+    python3 scripts/verify_assets.py
+    ;;
+  audio-tester-run)
+    "$0" build
+    group=${2:-music}
+    case "$group" in music|music-07|music-08|music-09|effect-a|effect-b) ;; *) echo 'Unknown cue group' >&2; exit 2;; esac
+    exec xroar -machine coco3 -ram 512 -ram-init random -cart-type gmc \
+      -cart-rom "$ROOT/build/audio/$group/audio-tester.rom" -cart-autorun -tv-input rgb
+    ;;
+  *) echo 'usage: scripts/build.sh {extract|build|coco-screens|audio-tester|audio-tester-run [music|effect-a|effect-b]}' >&2; exit 2;;
+esac

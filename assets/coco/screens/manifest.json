@@ -1,0 +1,1314 @@
+[
+  {
+    "strategy": "Unscaled main content centred; vertical spacing tightened",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "name": "attract-thanks",
+    "map": "tiled/coco-attract-thanks.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 3,
+    "palette_codes": [
+      0,
+      63,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 0,
+    "framebuffer_sha256": "803f0b09dea80286e05562c1a8ee3f16eccf16ff679ef54391843de3d75be771"
+  },
+  {
+    "strategy": "Unscaled main content centred; vertical spacing tightened",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "name": "attract-title",
+    "map": "tiled/coco-attract-title.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 7,
+    "palette_codes": [
+      0,
+      18,
+      27,
+      63,
+      36,
+      54,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 2,
+    "framebuffer_sha256": "0e844b11cff5092318d2e2090e7028ab8f35baeabbcc06b0f07c152bc0847fef"
+  },
+  {
+    "strategy": "Full arcade aurora fitted into existing sky; terrain and actors preserved; reflected edge extensions",
+    "source_crop": [
+      0,
+      32,
+      224,
+      224
+    ],
+    "original_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "extension_width": 48,
+    "sky_source_height": 96,
+    "sky_display_height": 64,
+    "aurora_tile_count": 170,
+    "aurora_colour_note": "Arcade cyan 0/222/255 maps to GIME 0/170/255 to retain the distinct aurora ribbons",
+    "trimmed": "32 pixels of empty foreground; full sky band restored by vertical fitting; no character cropped",
+    "name": "attract-curtain",
+    "map": "tiled/coco-attract-curtain.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 12,
+    "palette_codes": [
+      0,
+      63,
+      27,
+      11,
+      25,
+      22,
+      18,
+      52,
+      45,
+      61,
+      36,
+      16,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "ec82a236d4287a5444513f1755ebcc961fc052f6d2e2544b9d780673b4136c17"
+  },
+  {
+    "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
+    "maze_box": [
+      8,
+      0,
+      256,
+      224
+    ],
+    "status_box": [
+      264,
+      0,
+      56,
+      224
+    ],
+    "bee_count": 4,
+    "status_note": "Score labels held visible rather than reproducing the captured blink phase",
+    "name": "attract-demo",
+    "map": "tiled/coco-attract-demo.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      9,
+      63,
+      27,
+      52,
+      18,
+      36,
+      53,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 5,
+    "framebuffer_sha256": "d002d57e091c1b7628d8867fe120b5fba686a0f2b2ec2f636f771eeac68feef2"
+  },
+  {
+    "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
+    "maze_box": [
+      8,
+      0,
+      256,
+      224
+    ],
+    "status_box": [
+      264,
+      0,
+      56,
+      224
+    ],
+    "bee_count": 6,
+    "status_note": "Score labels held visible rather than reproducing the captured blink phase",
+    "name": "gameplay-start",
+    "map": "tiled/coco-gameplay-start.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      9,
+      63,
+      27,
+      18,
+      36,
+      53,
+      54,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 1,
+    "framebuffer_sha256": "be17a18e783aeb0476fc0541611c6f2c5a32b2476835fb7bfc5c81602e897e7c"
+  },
+  {
+    "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
+    "maze_box": [
+      8,
+      0,
+      256,
+      224
+    ],
+    "status_box": [
+      264,
+      0,
+      56,
+      224
+    ],
+    "bee_count": 3,
+    "status_note": "Score labels held visible rather than reproducing the captured blink phase",
+    "name": "gameplay",
+    "map": "tiled/coco-gameplay.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      9,
+      63,
+      27,
+      18,
+      36,
+      61,
+      54,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 4,
+    "framebuffer_sha256": "9c058441b5523fc33d2f13ac01db48efc1195287175bb9b7e804af2e28128f20"
+  },
+  {
+    "strategy": "Unscaled main content centred; vertical spacing tightened",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "name": "player-ready",
+    "map": "tiled/coco-player-ready.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 7,
+    "palette_codes": [
+      0,
+      63,
+      27,
+      18,
+      36,
+      54,
+      53,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 0,
+    "framebuffer_sha256": "af212db718385709a472ef4b774f3c00a58a68210d4a3627ee56659472be0b73"
+  },
+  {
+    "strategy": "Credited start content centred at native tile size; source rows 0\u201327 retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        11,
+        11
+      ],
+      [
+        12,
+        12
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        14,
+        14
+      ],
+      [
+        15,
+        15
+      ],
+      [
+        16,
+        16
+      ],
+      [
+        17,
+        17
+      ],
+      [
+        18,
+        18
+      ],
+      [
+        19,
+        19
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        21,
+        21
+      ],
+      [
+        22,
+        22
+      ],
+      [
+        23,
+        23
+      ],
+      [
+        24,
+        24
+      ],
+      [
+        25,
+        25
+      ],
+      [
+        26,
+        26
+      ],
+      [
+        27,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": 0,
+    "name": "credit-start",
+    "map": "tiled/coco-credit-start.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 6,
+    "palette_codes": [
+      0,
+      63,
+      54,
+      18,
+      27,
+      36,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 1,
+    "framebuffer_sha256": "cbd10a488b1fa6c1e4b413cadb94fdee562360b9913c4b97850c8a556f12aadf"
+  },
+  {
+    "strategy": "Initials and ranking rows centred at native tile size; blank vertical rows compacted",
+    "content_box": [
+      48,
+      16,
+      224,
+      192
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        4,
+        2
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        13,
+        9
+      ],
+      [
+        16,
+        12
+      ],
+      [
+        19,
+        15
+      ],
+      [
+        22,
+        18
+      ],
+      [
+        25,
+        21
+      ],
+      [
+        28,
+        24
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": 0,
+    "name": "highscore-entry",
+    "map": "tiled/coco-highscore-entry.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 7,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      18,
+      61,
+      63,
+      36,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 0,
+    "framebuffer_sha256": "c8855f75df4a7792ddcd0e76999ef6f8ee9b79a1083fbc7998997f4b36f6bc35"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-2",
+    "map": "tiled/coco-intermission-act-2.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 9,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      63,
+      36,
+      18,
+      55,
+      52,
+      61,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "39528ee347ab8020008c98914ebf65c1272e5df2f01675c5712cdd92fa3d9b32"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-4",
+    "map": "tiled/coco-intermission-act-4.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 9,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      63,
+      18,
+      36,
+      55,
+      52,
+      61,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "985095944f7520f6436ad4133b7070c184f335e21fa4456ce885d1b519328dca"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-6",
+    "map": "tiled/coco-intermission-act-6.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 9,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      63,
+      18,
+      36,
+      55,
+      52,
+      61,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "9a1db13dbcdf1b7a3cae127c33dd9d0770d85f54c937da2ec541b48f6b8fce8b"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-8",
+    "map": "tiled/coco-intermission-act-8.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 9,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      63,
+      18,
+      36,
+      55,
+      52,
+      61,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "58b11a8c63afe0e4f59a43183f40561cae109df0acc36864a1b197648ea7d616"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-10",
+    "map": "tiled/coco-intermission-act-10.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      18,
+      63,
+      36,
+      53,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "0195503ae0f6fd507a7e4d67abcce283c1fa1572910f873a98ef4bf2f31b6a32"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-12",
+    "map": "tiled/coco-intermission-act-12.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      18,
+      63,
+      36,
+      53,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "4a9347c709b80cba44e7f4e62bb96d05efd70bc8224d267984205f87f318d355"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-14",
+    "map": "tiled/coco-intermission-act-14.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      18,
+      63,
+      36,
+      53,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "12f8c98f58ba2dde1189bce2294381f27fbb99c0b5cb86b7379f20993866e4f6"
+  },
+  {
+    "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
+    "content_box": [
+      48,
+      0,
+      224,
+      224
+    ],
+    "black_side_margins": 48,
+    "source_row_map": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        12,
+        10
+      ],
+      [
+        14,
+        12
+      ],
+      [
+        16,
+        14
+      ],
+      [
+        18,
+        16
+      ],
+      [
+        19,
+        18
+      ],
+      [
+        20,
+        19
+      ],
+      [
+        21,
+        20
+      ],
+      [
+        22,
+        21
+      ],
+      [
+        35,
+        27
+      ]
+    ],
+    "actor_x_offset": 48,
+    "actor_y_offset": -8,
+    "name": "intermission-act-16",
+    "map": "tiled/coco-intermission-act-16.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      18,
+      63,
+      36,
+      53,
+      9,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 5,
+    "framebuffer_sha256": "ddb56c6566258ad4bbf2d026d240694808e5ec0b5e3da62f179430eb89302592"
+  }
+]

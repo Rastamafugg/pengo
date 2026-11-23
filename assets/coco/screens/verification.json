@@ -1,0 +1,143 @@
+{
+  "status": "pass",
+  "hardware_mode": "320x225 RGB, 16 colours",
+  "screens": [
+    {
+      "name": "attract-thanks",
+      "status": "pass",
+      "palette_colours": 3,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 0
+    },
+    {
+      "name": "attract-title",
+      "status": "pass",
+      "palette_colours": 7,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 2
+    },
+    {
+      "name": "attract-curtain",
+      "status": "pass",
+      "palette_colours": 12,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "attract-demo",
+      "status": "pass",
+      "palette_colours": 8,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 5
+    },
+    {
+      "name": "gameplay-start",
+      "status": "pass",
+      "palette_colours": 8,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 1
+    },
+    {
+      "name": "gameplay",
+      "status": "pass",
+      "palette_colours": 8,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 4
+    },
+    {
+      "name": "player-ready",
+      "status": "pass",
+      "palette_colours": 7,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 0
+    },
+    {
+      "name": "credit-start",
+      "status": "pass",
+      "palette_colours": 6,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 1
+    },
+    {
+      "name": "highscore-entry",
+      "status": "pass",
+      "palette_colours": 7,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 0
+    },
+    {
+      "name": "intermission-act-2",
+      "status": "pass",
+      "palette_colours": 9,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "intermission-act-4",
+      "status": "pass",
+      "palette_colours": 9,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "intermission-act-6",
+      "status": "pass",
+      "palette_colours": 9,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "intermission-act-8",
+      "status": "pass",
+      "palette_colours": 9,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "intermission-act-10",
+      "status": "pass",
+      "palette_colours": 8,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "intermission-act-12",
+      "status": "pass",
+      "palette_colours": 8,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "intermission-act-14",
+      "status": "pass",
+      "palette_colours": 8,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 6
+    },
+    {
+      "name": "intermission-act-16",
+      "status": "pass",
+      "palette_colours": 8,
+      "pixels": 72000,
+      "framebuffer_bytes": 36000,
+      "sprites": 5
+    }
+  ],
+  "scope": "TMX, tile geometry, object placement, RGB palette, packed frame and preview checks; no runtime display claim"
+}

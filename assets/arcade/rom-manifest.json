@@ -1,0 +1,25 @@
+{
+  "driver": "pengo",
+  "rom_sha256": "c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8",
+  "files": {
+    "ep1640.92": "8a075fe58f49463a8caa21a42b118207cb11097f442fb1bb6818ecf675ca906e",
+    "ep1689c.8": "ad988cc9bb1b7565f72977ed6965d5cf09ab51da1679847619fcb8190caef869",
+    "ep1690b.7": "1d533a716ee1327bd81d65cd6e75a3218fee81279ab9ae5e870eea226b8e0842",
+    "ep1691b.15": "0c82975aa39abd1a7b848d84906a842c497daa0abd66c4aa863176ff4700a4ba",
+    "ep1692b.14": "3c217e0a4b5c37c56bc9a67ec5bbc3bfce32effaab7226e1c46eca65cbb44b68",
+    "ep1693b.21": "836e2e3eda490d86765b3099affb41c905a86586d8ade2307818524e39337c48",
+    "ep1694b.20": "c48f160bee54fcbbdc913c492eafed91b6000d4e40ea35b0096bf3333e2be07b",
+    "ep1695.105": "11ca03e641c3dcdc0d84ea70e08524f846f4b9ce024ac183b409462873e7f66c",
+    "ep5118b.32": "d687a58fdd2edcdd77832a7e2a06d2ddaff5fba7e9c84f6cafc55884732f4b54",
+    "ep5119c.31": "03148fd0de50bceced1da30a77a0f443be0fff1f7a51ba30fbf406357fb0e55b",
+    "pr1633.78": "51958647e2a417854321188744525ce4cfd6bdc3d9c8d6ea2911a7cdc97fe74c",
+    "pr1634.88": "13c0f7b7aaba6d5624d1d9ee37b829e2154e22451ad40f5fd9540b564695768b",
+    "pr1635.51": "060fa6c463439bd7502087534684c8c8f2cae6945a93056c000d25afd68b616e",
+    "pr1636.70": "8c34002652e587aa19a77bff9040d870af18b4b2fe5c5f0ed962899386e0e751"
+  },
+  "source": "https://github.com/mamedev/mame/tree/mame0220/src/mame",
+  "orientation": "ROT90 clockwise",
+  "tile_count": 512,
+  "sprite_count": 128,
+  "color_attributes": 128
+}
