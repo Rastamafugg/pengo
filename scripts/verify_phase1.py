@@ -108,11 +108,11 @@ class Remote:
 
 
 @contextmanager
-def xroar(binary, rom, name, options=()):
+def xroar(binary, rom, name, options=(), phase=1):
     with socket.socket() as unused_port:
         unused_port.bind(("127.0.0.1", 0))
         port = unused_port.getsockname()[1]
-    log = BUILD / f"phase1-xroar-{name}.log"
+    log = BUILD / f"phase{phase}-xroar-{name}.log"
     with log.open("wb") as output:
         process = subprocess.Popen([
             binary, "-ui", "null", "-ao", "null", "-machine", "coco3", "-ram", "512",
@@ -349,13 +349,13 @@ def verify_xroar(binary, boot, run, rom, frames):
                            raw_event_ticks_exposed_by_gdb=False))
 
 
-def alias_fixture(boot, rom):
+def alias_fixture(boot, rom, phase=1):
     image = bytearray(rom)
     for name in BANK_SITES:
         start = boot[name] - 0xC000
         require(image[start:start + 3] == b"\xb7\xff\x40", f"unexpected bank STA encoding at {name}")
         image[start + 2] = 0x44
-    path = BUILD / "phase1-mirror-probe.rom"
+    path = BUILD / f"phase{phase}-mirror-probe.rom"
     path.write_bytes(image)
     return path
 
@@ -369,11 +369,12 @@ def verify_xroar_alias(binary, path, boot, run):
         return dict(port="FF44", boot_proof=BOOT_OK.hex(), reached_resident=True)
 
 
-def verify_mame(binary, rompath, alias, boot_symbols, run, rom):
+def verify_mame(binary, rompath, alias, boot_symbols, run, rom, phase=1):
+    boot_expected = BOOT_OK if phase == 1 else BOOT_OK[:-1] + b"\x06"
     offsets = {key: run[key] for key in STATE_WORDS + STATE_BYTES}
     fields = ", ".join(f"space:read_{'u16' if key in STATE_WORDS else 'u8'}({value})"
                        for key, value in offsets.items())
-    script = BUILD / "phase1-mame-probe.lua"
+    script = BUILD / f"phase{phase}-mame-probe.lua"
     script.write_text(f"""
 local cpu = manager:machine().devices[':maincpu']
 local space = cpu.spaces['program']
@@ -392,7 +393,7 @@ emu.register_frame_done(function()
        (space:read_u8({run['BOOT_FLAG']}) == 0xa5 and space:read_u8({run['RUNTIME_READY']}) == 0xa5
         and space:read_u16({run['FB_COMMIT_SEQ']}) >= 8) then
         local state = {{{fields}}}
-        local line = {{'PHASE1', bytes(0, {len(BOOT_OK)}), bytes(0xc000, 16), string.format('%04x', cpu.state['PC'].value)}}
+        local line = {{'PENGO', bytes(0, {len(boot_expected)}), bytes(0xc000, 16), string.format('%04x', cpu.state['PC'].value)}}
         for _, value in ipairs(state) do line[#line + 1] = tostring(value) end
         print(table.concat(line, ' '))
         reported = true
@@ -401,7 +402,7 @@ end, 'phase1')
 """)
     results = {}
     for name, path in (("canonical", ROM), ("mirror", alias)):
-        with tempfile.TemporaryDirectory(dir=BUILD, prefix="phase1-mame-") as settings:
+        with tempfile.TemporaryDirectory(dir=BUILD, prefix=f"phase{phase}-mame-") as settings:
             process = subprocess.run([
                 binary, "coco3", "-ext", "games_master", "-cart", str(path), "-ramsize", "512K",
                 "-rompath", str(rompath), "-skip_gameinfo", "-video", "none", "-sound", "none",
@@ -410,18 +411,18 @@ end, 'phase1')
                 "-seconds_to_run", "6",
             ], capture_output=True, text=True, timeout=40, cwd=BUILD,
                 env=dict(os.environ, SDL_AUDIODRIVER="dummy"))
-        log = BUILD / f"phase1-mame-{name}.log"
+        log = BUILD / f"phase{phase}-mame-{name}.log"
         log.write_text(process.stdout + process.stderr)
-        reply = next((line.split()[1:] for line in process.stdout.splitlines() if line.startswith("PHASE1 ")), None)
+        reply = next((line.split()[1:] for line in process.stdout.splitlines() if line.startswith("PENGO ")), None)
         require(process.returncode == 0 and "[LUA ERROR]" not in log.read_text() and reply,
                 f"MAME {name} did not complete the Lua probe: {log}")
         boot, prefix, pc = map(lambda value: value.lower(), reply[:3])
         state = dict(zip(offsets, map(int, reply[3:])))
         require(len(state) == len(offsets), f"MAME {name} emitted incomplete runtime state")
         if name == "canonical":
-            require(boot == BOOT_OK.hex() and prefix == rom[BANK_BYTES:BANK_BYTES + 16].hex(),
+            require(boot == boot_expected.hex() and prefix == rom[BANK_BYTES:BANK_BYTES + 16].hex(),
                     "MAME $FF40: bank proofs or live resident identity failed")
-            require(run['phase1_loop'] <= int(pc, 16) < run['map_back']
+            require(run[f'phase{phase}_loop'] <= int(pc, 16) < (run['map_back'] if phase == 1 else 0xE000)
                     and state['RUNTIME_READY'] == 0xA5 and state['FB_COMMIT_SEQ'] >= 8
                     and not any(state[key] for key in ('RUNTIME_ERROR', 'SCOPE_FAULTS', 'FB_MISSED_COMMITS')),
                     f"MAME $FF40 did not reach the running resident: {state}, PC={pc}")
@@ -438,6 +439,10 @@ end, 'phase1')
 
 
 def main():
+    global BUILD, ROM, RECEIPT
+    BUILD = BUILD / "phase1"
+    ROM = BUILD / "pengo.rom"
+    RECEIPT = BUILD / "phase1-verification.json"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frames", type=int, default=120)
     parser.add_argument("--xroar", default="xroar")

@@ -40,6 +40,10 @@ init_audio
         sta PIA2_CRB
         lbsr audio_mute
 
+        ifdef PHASE2
+        lbsr init_fixture
+        bra init_video
+        else
         ldx #FB_BLACK_ROW
 check_a_black
         tst ,x+
@@ -77,6 +81,7 @@ fill_b_black
 bad_a_black
         lda #2
         lbra runtime_fault
+        endc
 
 seed_guard
         ldx #FB_GUARD
@@ -96,7 +101,12 @@ init_video
         clr GIME_VSCROLL
         clr GIME_VOFF0
         clr GIME_HOFF
+        ifdef PHASE2
+        ldx #NEXT_PALETTE
+        clr PALETTE_DIRTY
+        else
         ldx #$E000
+        endc
         ldy #GIME_PALETTE
 load_palette
         lda ,x+
@@ -121,13 +131,25 @@ align_first_vbord
         beq align_first_vbord
         andcc #$EF
 
+        ifdef PHASE2
+phase2_loop
+        else
 phase1_loop
+        endc
 calibration_start
         nop
         nop
         nop
         nop
 calibration_end
+        ifdef PHASE2
+        lbsr fixture_step
+        lbsr frame_render
+fixture_committed
+        tst FB_RENDER_PENDING
+        bne fixture_committed
+        bra phase2_loop
+        else
         lda GIME_PAR+7
         anda #$3F
         sta SCOPE_SAVED_PAR
@@ -162,6 +184,7 @@ scope_restored
 scope_fault
         inc SCOPE_FAULTS
         lda #3
+        endc
 runtime_fault
         orcc #$50
         sta RUNTIME_ERROR
@@ -191,6 +214,19 @@ vbord_pending
         lda #FB_B_VOFF
 vbord_offset_write
         sta GIME_VOFF1
+        ifdef PHASE2
+        tst PALETTE_DIRTY
+        beq vbord_owners
+        ldx #NEXT_PALETTE
+        ldy #GIME_PALETTE
+vbord_palette
+        ldd ,x++
+        std ,y++
+        cmpy #GIME_PALETTE+16
+        blo vbord_palette
+        clr PALETTE_DIRTY
+vbord_owners
+        endc
         lda FB_BACK_ID
         ldb FB_FRONT_ID
         sta FB_FRONT_ID
@@ -246,4 +282,9 @@ audio_write
         nop
         nop
         rts
+        ifdef PHASE2
+        include "compositor.s"
+        include "phase2_fixture.s"
+        include "pengo-phase2-assets.inc"
+        endc
         end

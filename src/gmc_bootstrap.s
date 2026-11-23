@@ -88,9 +88,14 @@ boot_select_resident
         sta GIME_PAR+5
         ldx #$E000
         ldy #$A000
+        ifdef PHASE2
+        ldu #CORE_ASSET_BYTES
+        else
         ldu #$1E00
+        endc
         lbsr copy_words
 
+        ifndef PHASE2
         lda #FB_A_PAGE
         sta GIME_PAR+1
         inca
@@ -101,11 +106,16 @@ boot_select_resident
         sta GIME_PAR+4
         inca
         sta GIME_PAR+5
+        endc
         leax boot_stream_table,pcr
 boot_next_stream
         lda ,x+
 boot_select_stream
         sta GMC_BANK
+        ifdef PHASE2
+        lda ,x+
+        sta GIME_PAR+5
+        endc
         ldd 2,x
         std BOOT_SRC_END
         ldd 4,x
@@ -136,7 +146,11 @@ boot_allram
         bsr copy_words
         ldx #$A000
         ldy #$E000
+        ifdef PHASE2
+        ldu #CORE_ASSET_BYTES
+        else
         ldu #$1E00
+        endc
         bsr copy_words
         lda #FB_A_PAGE+3
         sta GIME_PAR+4

@@ -65,10 +65,26 @@
     <tr><td>One packed reference frame and its palette</td><td>36,000 + 16</td><td>–</td><td>One live framebuffer fits five physical pages. Three cold pages cannot hold a raw reference frame.</td></tr>
     <tr><td>Title reference frame, independently compressed 7,680-byte slices</td><td>36,000</td><td>5,258</td><td>Five slices round-trip. Source size excludes palette and segment headers. The expanded asset still requires five windows.</td></tr>
     <tr><td>All 17 packed CoCo screen references and palettes</td><td>612,000 + 272</td><td>–</td><td>Reference inventory. Production cold assets need compact recipes and/or encoded data.</td></tr>
-    <tr><td>128 sprites at 16×16 and four bits per pixel</td><td>16,384 before masks and headers</td><td>–</td><td>Calculated dense one-version baseline. Sparse runtime allocation and palette variants are open.</td></tr>
+    <tr><td>128 sprites at 16×16 and four bits per pixel</td><td>16,384 before masks and headers</td><td>–</td><td>Calculated dense one-version baseline. Phase 2 uses 68 selected sprites with two sparse alignment streams each, measured below.</td></tr>
     </tbody>
   </table>
   <p>The retained <code>gmc_sound_data.inc</code> files contain eight-byte descriptors and labeled command streams. The descriptor's big-endian pointer at offset +4 refers to one stream. Per-stream hashes and lengths were checked against the cue manifest. IDs 6, 16 and 24 share one silent stream in the sizing pass. The read-only LadyBug <code>gmc_lzss.py</code> compressed each concatenation and exactly reconstructed its input. The packed variant combines a tone's two high period bits and four attenuation bits into one byte and preserves opcodes, waits and end markers. Every packed stream reconstructs its original bytecode. <a href="../assets/arcade/audio/gmc-runtime-cues.json">Cue manifest</a> · <a href="../assets/arcade/mechanics-reference.json">Split membership and evidence</a> · <a href="../assets/coco/screens/manifest.json">CoCo screen sizes</a></p>
+
+  <h3 id="phase2-capacity">Phase 2 assembled budgets</h3>
+  <p>Measured from <code>build/pengo-gmc-manifest.json</code> and the resident assembler map. The four-bank GMC image is 65,536 bytes, with 15,872 loader-readable bytes per bank. Bank 0–3 use 483 / 5,675 / 9,250 / 8,656 bytes, leaving 15,389 / 10,197 / 6,622 / 7,216 bytes respectively. The 39,424 readable free bytes leave 35,830 after reserving 3,594 for the Phase 5 audio streams, not the audio engine or descriptors.</p>
+  <table class="wiki-table">
+    <thead><tr><th>Payload</th><th>ROM bytes</th><th>RAM bytes used / available</th></tr></thead>
+    <tbody>
+    <tr><td>Bootstrap (relocates a loader to <code>$0300</code>)</td><td>483</td><td>Boot-time only</td></tr>
+    <tr><td>Resident code and tables, <code>$3E</code></td><td>2,955</td><td>2,955 / 8,192</td></tr>
+    <tr><td>Core palettes, blocks, walls and text masks, <code>$3F</code></td><td>2,720</td><td>2,720 / 7,680</td></tr>
+    <tr><td>Sparse sprites, <code>$35</code> / <code>$36</code> / <code>$37</code></td><td>2,751 / 2,544 / 1,812 compressed</td><td>7,660 / 7,680 / 4,923 used; 7,680 available per page</td></tr>
+    <tr><td>Cold-screen atlases and recipes, <code>$39</code> / <code>$3A</code> / <code>$3B</code></td><td>3,515 / 4,298 / 2,982 compressed</td><td>7,540 / 6,826 / 6,633 used; 7,680 available per page</td></tr>
+    <tr><td>A/B save-unders and damage ledgers, <code>$34</code></td><td>None; cleared at boot</td><td>1,580 per owner; 3,160 / 7,680 combined</td></tr>
+    <tr><td>A/B framebuffers</td><td>None; rendered at boot</td><td>36,000 frame bytes plus 16 verified guard bytes per 40,960-byte allocation</td></tr>
+    </tbody>
+  </table>
+  <p>The resident map also defines 52 bytes of Phase 2 direct-page state at <code>$0040–$0073</code>, a 195-byte block grid at <code>$0100</code>, 196 bytes of HUD state at <code>$0200</code> and 24 bytes of actor records at <code>$0390</code>. The earlier audio and dense graphics measurements above are separate from these Phase 2 allocations.</p>
 
   <h2 id="guards">Fail-closed build and runtime gates</h2>
   <ul>

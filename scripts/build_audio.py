@@ -50,11 +50,13 @@ def wav(path, states, waves, square=False):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument('--retained-capture',action='store_true',help='Build only from the versioned compressed trace')
+    capture_mode=ap.add_mutually_exclusive_group()
+    capture_mode.add_argument('--retained-capture',action='store_true',help='Build from the versioned compressed trace (default)')
+    capture_mode.add_argument('--refresh-capture',action='store_true',help='Replace the versioned trace with the new capture in build/cues')
     args=ap.parse_args()
     capture=ROOT/'build/cues'; out=ROOT/'assets/arcade/audio';out.mkdir(parents=True,exist_ok=True)
     sources=out/'source'; sources.mkdir(exist_ok=True)
-    if not args.retained_capture and (capture/'events.tsv').exists() and (capture/'selectors.json').exists():
+    if args.refresh_capture:
         raw=(capture/'events.tsv').read_bytes()
         (sources/'events.tsv.gz').write_bytes(gzip.compress(raw,mtime=0))
         shutil.copyfile(capture/'selectors.json',sources/'selectors.json')

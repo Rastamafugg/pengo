@@ -20,4 +20,10 @@
 <li>XRoar's GDB <code>monitor cycles</code> advanced four units over four two-cycle <code>NOP</code> instructions. It reports event ticks divided by 16, not fast CPU cycles, and the stub has no raw <code>event_ticks</code> monitor command. The <code>-trace-timing</code> instruction trace measured 16 event ticks per NOP, so divide raw ticks by eight for fast CPU cycles. Discard the first timing delta after enabling trace: it includes time since the previous traced instruction.</li>
 <li>XRoar does not read back <code>$FF98/$FF99/$FF9D</code> as configuration registers. Use an instruction trace for the initialization writes, a bus write watchpoint for each <code>$FF9D</code> commit, and six-bit palette and page-register reads for their live values. Verify both backbuffer mappings and compare the complete buffers again after repeated flips. These checks do not replace physical display or audio tests.</li>
 </ul>
-<p><a href="index.html">Pengo wiki</a></p></main></body></html>
+<h2>Phase 2 compositor and regression tooling</h2>
+<ul>
+<li>Keep a save-under (pixels beneath an actor) and a damage ledger per physical buffer. Restore the old actors in reverse order, apply damage to the restored background, then capture every new save-under before drawing any new actor. Publish only when all overlays are complete. The overlapping actor and damage fixture exercises both ownership directions.</li>
+<li>Pack separate streams for even and odd pixel starts; odd starts can share the first or last byte with background pixels. Keep each stream inside one mapped asset page and exercise the separate framebuffer page boundary on row 204. Compare full packed frames and check guard bytes independently.</li>
+<li>Use the verifier's Python interpreter for the audio regression by default. Ubuntu WSL's Python 3.8 cannot evaluate the reused <code>list[int]</code> annotation at import time; postponing annotation evaluation keeps the same helper compatible. Default tester builds read the retained compressed trace. Only explicit refresh during extraction copies files from <code>build/cues</code>, so an ignored capture cannot replace versioned provenance during verification.</li>
+</ul>
+<p><a href="roadmap.html#verification">Phase 2 verification</a> · <a href="index.html">Pengo wiki</a></p></main></body></html>

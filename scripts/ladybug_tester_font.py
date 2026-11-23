@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Font data reused from LadyBug rsch-001 build_audio_tester_assets.py."""
+from __future__ import annotations
+
 FONT = {
     "-": "00000,00000,00000,11111,00000,00000,00000",
     "0": "01110,10001,10011,10101,11001,10001,01110",

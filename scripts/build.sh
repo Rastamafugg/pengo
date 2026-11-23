@@ -12,7 +12,12 @@ case "${1:-build}" in
       -cart-rom "$ROOT/build/pengo.rom" -cart-autorun -tv-input rgb
     ;;
   verify-phase1)
+    PYTHONDONTWRITEBYTECODE=1 python3 scripts/build_gmc.py --phase1
     PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_phase1.py "${@:2}"
+    ;;
+  verify-phase2)
+    "$0" game
+    PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_phase2.py "${@:2}"
     ;;
   coco-screens)
     python3 scripts/build_coco_screens.py
@@ -37,10 +42,10 @@ case "${1:-build}" in
       --out build/intermission-capture/intermission-actors.json
     python3 scripts/build_intermission_overview.py
     python3 scripts/capture_cues.py
-    "$0" build
+    "$0" build --refresh-capture
     ;;
   build|audio-tester)
-    python3 scripts/build_audio.py
+    "${AUDIO_PYTHON:-python3}" scripts/build_audio.py "${@:2}"
     for group in music music-07 music-08 music-09 effect-a effect-b; do
       lwasm -9 --format=raw --output="build/audio/$group/audio-tester.rom" \
         --list="build/audio/$group/audio-tester.lst" --symbols \
@@ -56,5 +61,5 @@ case "${1:-build}" in
     exec xroar -machine coco3 -ram 512 -ram-init random -cart-type gmc \
       -cart-rom "$ROOT/build/audio/$group/audio-tester.rom" -cart-autorun -tv-input rgb
     ;;
-  *) echo 'usage: scripts/build.sh {game|game-run|verify-phase1|extract|build|coco-screens|audio-tester|audio-tester-run [music|effect-a|effect-b]}' >&2; exit 2;;
+  *) echo 'usage: scripts/build.sh {game|game-run|verify-phase1|verify-phase2|extract|build|coco-screens|audio-tester|audio-tester-run [music|effect-a|effect-b]}' >&2; exit 2;;
 esac
