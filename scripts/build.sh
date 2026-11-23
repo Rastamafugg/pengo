@@ -3,6 +3,17 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
 case "${1:-build}" in
+  game)
+    PYTHONDONTWRITEBYTECODE=1 python3 scripts/build_gmc.py
+    ;;
+  game-run)
+    "$0" game
+    exec xroar -machine coco3 -ram 512 -ram-init random -cart-type gmc \
+      -cart-rom "$ROOT/build/pengo.rom" -cart-autorun -tv-input rgb
+    ;;
+  verify-phase1)
+    PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_phase1.py "${@:2}"
+    ;;
   coco-screens)
     python3 scripts/build_coco_screens.py
     python3 scripts/verify_coco_screens.py
@@ -45,5 +56,5 @@ case "${1:-build}" in
     exec xroar -machine coco3 -ram 512 -ram-init random -cart-type gmc \
       -cart-rom "$ROOT/build/audio/$group/audio-tester.rom" -cart-autorun -tv-input rgb
     ;;
-  *) echo 'usage: scripts/build.sh {extract|build|coco-screens|audio-tester|audio-tester-run [music|effect-a|effect-b]}' >&2; exit 2;;
+  *) echo 'usage: scripts/build.sh {game|game-run|verify-phase1|extract|build|coco-screens|audio-tester|audio-tester-run [music|effect-a|effect-b]}' >&2; exit 2;;
 esac

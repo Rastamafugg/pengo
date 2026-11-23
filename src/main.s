@@ -1,0 +1,249 @@
+        pragma nodollarlocal,6809
+        include "dp.inc"
+
+        org $C000
+        fdb 0
+resident_entry
+        orcc #$50
+        lds #STACK_TOP
+        clra
+        tfr a,dp
+        setdp $00
+        ldx #PHASE1_STATE_START
+clear_state
+        clr ,x+
+        cmpx #PHASE1_STATE_END
+        blo clear_state
+        lda BOOT_FLAG
+        cmpa #$A5
+        bne bad_boot_flag
+        lda BOOT_PROOF
+        cmpa #$5A
+        beq init_audio
+bad_boot_flag
+        lda #1
+        lbra runtime_fault
+
+init_audio
+        clr PIA_CRA
+        clr PIA_CRB
+        clr $FF00
+        lda #$FF
+        sta $FF02
+        lda #$34
+        sta PIA_CRA
+        sta PIA2_CRB
+        lda #$3C
+        sta PIA_CRB
+        lbsr audio_mute
+        lda #$3C
+        sta PIA2_CRB
+        lbsr audio_mute
+
+        ldx #FB_BLACK_ROW
+check_a_black
+        tst ,x+
+        bne bad_a_black
+        cmpx #FB_GUARD
+        blo check_a_black
+        lda #$A0
+        bsr seed_guard
+        lda #FB_B_PAGE
+        lbsr map_back
+        ldx #FB_BASE
+        ldy #224
+fill_b_row
+        lda FB_PATTERN_ROW
+        anda #$0F
+        adda #$20
+        ldb #160
+fill_b_pixel_pair
+        sta ,x+
+        inca
+        decb
+        bne fill_b_pixel_pair
+        inc FB_PATTERN_ROW
+        leay -1,y
+        bne fill_b_row
+fill_b_black
+        clr ,x+
+        cmpx #FB_GUARD
+        blo fill_b_black
+        lda #$B0
+        bsr seed_guard
+        lda #1
+        sta FB_BACK_ID
+        bra init_video
+bad_a_black
+        lda #2
+        lbra runtime_fault
+
+seed_guard
+        ldx #FB_GUARD
+write_guard
+        sta ,x+
+        inca
+        cmpx #FB_GUARD_END
+        blo write_guard
+        rts
+
+init_video
+        lda #$80
+        sta GIME_VMODE
+        lda #$7E
+        sta GIME_VRES
+        clr GIME_BORDER
+        clr GIME_VSCROLL
+        clr GIME_VOFF0
+        clr GIME_HOFF
+        ldx #$E000
+        ldy #GIME_PALETTE
+load_palette
+        lda ,x+
+        sta ,y+
+        cmpy #GIME_PALETTE+16
+        blo load_palette
+        lda #FB_A_VOFF
+        sta GIME_VOFF1
+        lda #$7E
+        sta IRQ_VECTOR
+        ldx #vbord_irq
+        stx IRQ_VECTOR+1
+        lda #VBORD_IRQ
+        sta GIME_IRQ
+        lda GIME_IRQ
+        lda #$A5
+        sta RUNTIME_READY
+phase1_ready
+align_first_vbord
+        lda GIME_IRQ
+        bita #VBORD_IRQ
+        beq align_first_vbord
+        andcc #$EF
+
+phase1_loop
+calibration_start
+        nop
+        nop
+        nop
+        nop
+calibration_end
+        lda GIME_PAR+7
+        anda #$3F
+        sta SCOPE_SAVED_PAR
+        lda #SCOPE_PAGE
+        sta GIME_PAR+7
+        ldd SCOPE_SEQ
+        std $E000
+        inc FB_RENDER_PENDING
+scope_irq_window
+        sync
+scope_irq_return
+        lda GIME_PAR+7
+        anda #$3F
+        cmpa #SCOPE_PAGE
+        bne scope_fault
+        ldd $E000
+        cmpd SCOPE_SEQ
+        bne scope_fault
+        lda SCOPE_SAVED_PAR
+        sta GIME_PAR+7
+        ldd SCOPE_SEQ
+        addd #1
+        std SCOPE_SEQ
+        cmpd FRAMES
+        bne scope_fault
+        cmpd SCOPE_IRQ_HITS
+        bne scope_fault
+        cmpd FB_COMMIT_SEQ
+        bne scope_fault
+scope_restored
+        bra phase1_loop
+scope_fault
+        inc SCOPE_FAULTS
+        lda #3
+runtime_fault
+        orcc #$50
+        sta RUNTIME_ERROR
+runtime_fault_halt
+        bra runtime_fault_halt
+
+vbord_irq
+        lda GIME_IRQ
+        bita #VBORD_IRQ
+        beq vbord_done
+        ldd FRAMES
+        addd #1
+        std FRAMES
+        lda GIME_PAR+7
+        anda #$3F
+        cmpa #SCOPE_PAGE
+        bne vbord_pending
+        ldd SCOPE_IRQ_HITS
+        addd #1
+        std SCOPE_IRQ_HITS
+vbord_pending
+        tst FB_RENDER_PENDING
+        beq vbord_missed
+        lda #FB_A_VOFF
+        tst FB_BACK_ID
+        beq vbord_offset_write
+        lda #FB_B_VOFF
+vbord_offset_write
+        sta GIME_VOFF1
+        lda FB_BACK_ID
+        ldb FB_FRONT_ID
+        sta FB_FRONT_ID
+        stb FB_BACK_ID
+        lda #FB_A_PAGE
+        tstb
+        beq vbord_map
+        lda #FB_B_PAGE
+vbord_map
+        bsr map_back
+        clr FB_RENDER_PENDING
+        ldd FB_COMMIT_SEQ
+        addd #1
+        std FB_COMMIT_SEQ
+        ldd FB_SIM_SEQ
+        addd #1
+        std FB_SIM_SEQ
+vbord_done
+        rti
+vbord_missed
+        ldd FB_MISSED_COMMITS
+        addd #1
+        std FB_MISSED_COMMITS
+        rti
+
+map_back
+        sta GIME_PAR+1
+        inca
+        sta GIME_PAR+2
+        inca
+        sta GIME_PAR+3
+        inca
+        sta GIME_PAR+4
+        inca
+        sta GIME_PAR+5
+        rts
+
+audio_mute
+        lda #$9F
+        jsr audio_write
+        lda #$BF
+        jsr audio_write
+        lda #$DF
+        jsr audio_write
+        lda #$FF
+        jsr audio_write
+        rts
+
+audio_write
+        sta GMC_PSG
+        nop
+        nop
+        nop
+        nop
+        rts
+        end
