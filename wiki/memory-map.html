@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengo CoCo 3 memory map</title>
+  <link rel="stylesheet" href="shared/css/wiki.css">
+</head>
+<body><main class="wiki-main">
+  <h1>CoCo 3 memory map</h1>
+  <p>The game targets a 512 KiB CoCo 3 and a four-bank, 64 KiB Game Master Cartridge (GMC). Boot expands launch payloads from cartridge into RAM with LZSS, a backward-match compression format. The game runs with SAM <code>TY=1</code> in all-RAM mode. Cartridge bank selection is confined to boot. The existing audio testers retain their separate <code>$C000–$DFFF</code> cartridge payload and <code>$0800–$7FFF</code> framebuffer contract. <a href="lessons.html">LadyBug reuse and tester constraints</a></p>
+
+  <h2 id="mmu">CPU address space</h2>
+  <p>The GIME memory management unit divides logical memory into eight 8 KiB pages. The page address registers (PARs) below describe the active task map. The interrupt request handler (IRQ) and its handshake use fixed memory.</p>
+  <table class="wiki-table">
+    <thead><tr><th>Register</th><th>Logical address</th><th>Physical page</th><th>Owner</th></tr></thead>
+    <tbody>
+    <tr><td>PAR0</td><td><code>$0000–$1FFF</code></td><td><code>$38</code></td><td>Fixed low RAM. Direct page and IRQ handshake <code>$0000–$00FF</code>. Mutable 15×13 block grid and helpers below <code>$1800</code>. Actor decode scratch <code>$1800–$18FF</code>. Stack <code>$1E00–$1FFF</code>, initial SP <code>$1FFE</code>.</td></tr>
+    <tr><td>PAR1–PAR5</td><td><code>$2000–$BFFF</code></td><td><code>$28–$2C</code> or <code>$2D–$31</code></td><td>Five contiguous pages of the current BACK framebuffer. The GIME scans FRONT at its physical base.</td></tr>
+    <tr><td>PAR6</td><td><code>$C000–$DFFF</code></td><td><code>$3E</code></td><td>Fixed 8 KiB resident game engine. Scoped page callers and interrupt-critical code use fixed memory.</td></tr>
+    <tr><td>PAR7</td><td><code>$E000–$FDFF</code></td><td>Default <code>$3F</code>, scoped below</td><td>7,680-byte data window. Return to the saved page at the end of each scope.</td></tr>
+    <tr><td>Forced RAM</td><td><code>$FE00–$FEFF</code></td><td><code>$3F</code></td><td>GIME Init0 bit 3 pins interrupt jump-table RAM independently of PAR7.</td></tr>
+    <tr><td>I/O and vectors</td><td><code>$FF00–$FFFF</code></td><td>Hardware</td><td>Memory-mapped I/O and processor vector region. The loader excludes this region from payloads.</td></tr>
+    </tbody>
+  </table>
+  <table class="wiki-table">
+    <thead><tr><th>PAR7 page</th><th>Payload</th><th>Maximum mapped bytes</th></tr></thead>
+    <tbody>
+    <tr><td><code>$25–$27</code></td><td>Expanded GMC audio engine and standard 4-byte streams (22 unique used cues)</td><td>23,040 across three independent windows</td></tr>
+    <tr><td><code>$34</code></td><td>Writable state overflow, A/B save-under and damage ledgers</td><td>7,680</td></tr>
+    <tr><td><code>$35–$37</code></td><td>Sparse sprite streams</td><td>23,040 across three independent windows</td></tr>
+    <tr><td><code>$39–$3B</code></td><td>Cold presentation assets</td><td>23,040 across three independent windows</td></tr>
+    <tr><td><code>$3C–$3D</code></td><td>Spare expansion pages (reserved for cold assets, sprites, or 2-page packed audio fallback)</td><td>15,360 across two independent windows</td></tr>
+    <tr><td><code>$3F</code></td><td>Default window and fixed page backing</td><td>7,680 for scoped content</td></tr>
+    </tbody>
+  </table>
+  <p>A scope may change PAR7 with IRQ enabled when IRQ code, vectors, operands and stack use fixed memory. A routine executing in PAR7 returns to a fixed trampoline before selecting a different owner. Software that touches PAR7 from IRQ must preserve the interrupted mapping. Phase 1 exercises the mapping and fixed-vector behavior in XRoar. <a href="release/reference/coco3/memory-map.html">CoCo 3 mapping reference</a></p>
+
+  <h2 id="framebuffers">Persistent A/B framebuffers</h2>
+  <p>320×225 in 16-color RGB uses four bits per pixel and 160 bytes per row. Each frame occupies 36,000 bytes of a 40,960-byte allocation. Row 204 spans the fourth and fifth pages, crossing at pixel x=256. Its logical address starts at <code>$9F80</code> and crosses <code>$A000</code> after 128 bytes. The active frame ends at <code>$AC9F</code> and row 224 is black.</p>
+  <table class="wiki-table">
+    <thead><tr><th>Buffer</th><th>Physical pages</th><th>Physical base</th><th><code>$FF9D</code></th><th><code>$FF9E</code></th></tr></thead>
+    <tbody>
+    <tr><td>A</td><td><code>$28–$2C</code></td><td><code>$50000</code></td><td><code>$A0</code></td><td><code>$00</code></td></tr>
+    <tr><td>B</td><td><code>$2D–$31</code></td><td><code>$5A000</code></td><td><code>$B4</code></td><td><code>$00</code></td></tr>
+    </tbody>
+  </table>
+  <p>Render an entire simulation update into BACK, including actor and HUD overlays, before marking it ready. At the 60 Hz vertical IRQ, commit only a ready frame by publishing the fixed physical base. Exchange FRONT/BACK ownership and remap PAR1–PAR5 before the next write. Save-unders and damage ledgers belong to their respective buffers. If rendering misses a boundary, continue to scan the previous complete FRONT image. <a href="release/reference/coco3/gime.html">GIME video register reference</a></p>
+
+  <h2 id="gmc">GMC boot and audio I/O</h2>
+  <p>The four 16 KiB banks use primary bank register <code>$FF40</code> and SN76489 register <code>$FF41</code>. While reading cartridge sources, explicitly select <code>TY=0</code> and enable SCS, the cartridge select signal controlled by GIME Init0 bit 2. With forced RAM and I/O at the top of memory, use CPU-readable bank offsets <code>$0000–$3DFF</code>. This yields at most 15,872 bytes per bank before bootstrap and other overhead. The physical image remains 65,536 bytes.</p>
+  <p>Read and expand each segment into its manifest-declared destination, then enter all-RAM only after verifying destination bounds and executing from RAM. Preserve the established peripheral interface adapter (PIA) cartridge sound routing, cold mute before enabling output, final mute, and inter-write PSG delay. The existing tester's delay includes four NOPs and call overhead. Confirm live cartridge and expanded RAM bytes before interpreting emulator behavior. XRoar's GMC address aliasing warrants a MAME bank-marker discriminator for the primary register. Physical Pengo hardware boot and listening remain separate gates. <a href="release/reference/coco3/cartridge.html">Cartridge reference</a> · <a href="release/reference/coco3/sound.html">Sound routing reference</a></p>
+
+  <h2 id="capacity">Measured byte budgets</h2>
+  <table class="wiki-table">
+    <thead><tr><th>Item</th><th>Raw / expanded bytes</th><th>LZSS bytes</th><th>Capacity result</th></tr></thead>
+    <tbody>
+    <tr><td>All 25 current command streams</td><td>16,087</td><td>–</td><td>Three identical silent entries.</td></tr>
+    <tr><td>23 unique current streams, concatenated in manifest order</td><td>16,057</td><td>3,519</td><td>Exceeds the two audio windows by 697 expanded bytes before overhead.</td></tr>
+    <tr><td>Current streams, measured two-way split</td><td>8,034 + 8,023</td><td>1,727 + 1,893</td><td>Each segment exceeds its 7,680-byte destination. Reject the current encoding for this allocation.</td></tr>
+    <tr><td>22 unique used standard streams (default, omitting uncalled <code>effect-a-06/07</code>), split across <code>$25–$27</code></td><td>5,154 + 5,151 + 5,161 = 15,466</td><td>1,036 + 1,240 + 1,318 = 3,594</td><td><strong>Selected default.</strong> Preserves LadyBug 4-byte ABI; leaves 2,526 / 2,529 / 2,519 bytes free per page (7,574 combined) for engine and descriptors.</td></tr>
+    <tr><td>Fallback: lossless 3-byte packed streams, concatenated</td><td>12,774</td><td>3,267</td><td>Optional ROM-saving fallback (~223 B LZSS saved vs. 3-page standard). Host round trip verified; requires packed-stream reader.</td></tr>
+    <tr><td>Fallback: 3-byte packed split, two pages</td><td>6,383 + 6,391</td><td>1,541 + 1,830</td><td>Leaves 1,297 and 1,289 bytes per page before descriptors, engine and alignment; kept in reserve if Phase 5 ROM headroom is tight.</td></tr>
+    <tr><td>25 tester descriptors at eight bytes each</td><td>200</td><td>–</td><td>Existing format overhead, outside stream totals. A port using all 25 has 2,386 combined bytes left before other overhead.</td></tr>
+    <tr><td>One packed reference frame and its palette</td><td>36,000 + 16</td><td>–</td><td>One live framebuffer fits five physical pages. Three cold pages cannot hold a raw reference frame.</td></tr>
+    <tr><td>Title reference frame, independently compressed 7,680-byte slices</td><td>36,000</td><td>5,258</td><td>Five slices round-trip. Source size excludes palette and segment headers. The expanded asset still requires five windows.</td></tr>
+    <tr><td>All 17 packed CoCo screen references and palettes</td><td>612,000 + 272</td><td>–</td><td>Reference inventory. Production cold assets need compact recipes and/or encoded data.</td></tr>
+    <tr><td>128 sprites at 16×16 and four bits per pixel</td><td>16,384 before masks and headers</td><td>–</td><td>Calculated dense one-version baseline. Sparse runtime allocation and palette variants are open.</td></tr>
+    </tbody>
+  </table>
+  <p>The retained <code>gmc_sound_data.inc</code> files contain eight-byte descriptors and labeled command streams. The descriptor's big-endian pointer at offset +4 refers to one stream. Per-stream hashes and lengths were checked against the cue manifest. IDs 6, 16 and 24 share one silent stream in the sizing pass. The read-only LadyBug <code>gmc_lzss.py</code> compressed each concatenation and exactly reconstructed its input. The packed variant combines a tone's two high period bits and four attenuation bits into one byte and preserves opcodes, waits and end markers. Every packed stream reconstructs its original bytecode. <a href="../assets/arcade/audio/gmc-runtime-cues.json">Cue manifest</a> · <a href="../assets/arcade/mechanics-reference.json">Split membership and evidence</a> · <a href="../assets/coco/screens/manifest.json">CoCo screen sizes</a></p>
+
+  <h2 id="guards">Fail-closed build and runtime gates</h2>
+  <ul>
+    <li>Check every input interval against its source bank's readable limit and every output against its destination owner. Reject overlaps, offsets that wrap, zero/invalid backward matches, truncation, extra input and expanded-length mismatches. Record the segment sizes and hashes with the ROM fingerprint.</li>
+    <li>Reject any resident payload over 8,192 bytes or scoped page over 7,680 bytes, including tables, padding and engine code. Validate low-RAM reservations, worst-case stack depth and window-local objects or explicit split records.</li>
+    <li>Check exactly five contiguous pages per framebuffer, all 225 rows, the row-204 crossing and guard bytes after <code>$AC9F</code>. Verify FRONT/BACK ownership and no cartridge-bank writes after handoff.</li>
+    <li>Calibrate XRoar's fast-clock monitor with a two-cycle NOP observed as 16 event ticks. Convert measured <code>event_ticks / 8</code>. At 1.78 MHz and 60 Hz the hard limit is 29,666 cycles per frame. Active work must stay at or below 27,000 cycles.</li>
+  </ul>
+  <p><a href="game-design.html">Game design</a> · <a href="roadmap.html">Verification phases</a> · <a href="index.html">Pengo wiki</a></p>
+</main></body>
+</html>

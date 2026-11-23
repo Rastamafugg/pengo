@@ -1,0 +1,1873 @@
+{
+  "schema": "pengo-mechanics-reference-v1",
+  "provenance": {
+    "baseline": "ebc5663",
+    "driver": "pengo",
+    "set": "1 rev c",
+    "mame": "0.220",
+    "frame_rate_hz": "2000/33",
+    "rom_archive_sha256": "c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8",
+    "program_data_view_sha256": "bad16463a90a0e6218ad22357496161ef5bace9f21e1cfd00f306a2b82b72cc5",
+    "sources": [
+      "assets/arcade/rom-manifest.json",
+      "assets/arcade/audio/source/selectors.json",
+      "assets/arcade/audio/gmc-runtime-cues.json",
+      "assets/arcade/palette.json",
+      "assets/arcade/color_lookup.json",
+      "build/capture/pengo-z80.asm"
+    ],
+    "runs": {
+      "natural": {
+        "method": "Default DIP settings, coin at frame 4800, start at 4830, rotating direction and periodic push from 4981. No RAM injection. Includes the preceding attract demonstration.",
+        "sha256": "394905f20fc6722b6362c6acf19a896dba7512e4b04357e6ec3fa874c0e8c560"
+      },
+      "rack": {
+        "method": "Rack test enabled, easy difficulty and five configured lives. Coin at 4800 and start at 4830. No game-state RAM injection.",
+        "sha256": "c9011066289e9f17217bcb372513f34883271d752dc8ecc206906da70a96d533"
+      },
+      "acts": {
+        "method": "Rack-test stage sweep with the same DIP and input setup as rack. Stage-init breakpoint $09B3 and relevant request breakpoints. Filter credited play by the later $8819 check.",
+        "sha256": "2a455640aa6a202135016fba2089c408df381358a56544b123cf71717519364b"
+      },
+      "clear": {
+        "method": "Default DIP and credited start. At frame 5270 clear remaining, reserve and all four enemy dispatch states, then let ROM settle and advance.",
+        "sha256": "5aa35664e1dce5983c7eb50bcf4f2fde11e5441dc095feb84d9623416106eb31"
+      },
+      "rank": {
+        "method": "Natural input plan. At frame 5270 set first player's score to 31,000 and remaining lives to one. ROM subsequently earns the extra life and follows the final-life and ranking routes.",
+        "sha256": "8f9f2a73afe877870b84571db5645b0809ca227a5434e602f0f2ef5e954682c4"
+      },
+      "diamond": {
+        "method": "Default DIP and credited start. At frame 5270 set two diamond coordinate records and force the third diamond into the slide-landing state one block farther along their interior line. ROM performs the placement, alignment, animation and award.",
+        "sha256": "f0d252c3dfa4153ca76f736e95bac877ccf64f670634332897fbe81bd137c41f"
+      },
+      "late": {
+        "method": "Default DIP and credited start. At frame 5270 set round minutes to two. ROM enters its flee handlers from aligned actor positions.",
+        "sha256": "daa00441b34520a2856459c1b77cc85a05f57a5091211395d479a9f15e97284f"
+      },
+      "wall": {
+        "method": "Default DIP and credited start. At frame 5400 align Pengo and a walking bee at raw C=$18, with 80 pixels of separation along the wall. Set Pengo facing that wall and pulse the push input for two frames. Observe both actors without subsequent state injection.",
+        "sha256": "07a717c1c608830becf6e722fb5416295948367bb7e53fe39748c3121fb02dd9"
+      },
+      "last": {
+        "method": "Default DIP and credited start. At frame 5400 force one remaining bee and no reserve, disable the other actor slots and set the $8823 short-clock high byte to three. Observe the remaining actor's flee, shrink and clear.",
+        "sha256": "375a3fc6fca44bfd9fa60cd2ef1ec08b4b10f4e794395922c6c11b01249b8d35"
+      },
+      "active": {
+        "method": "Default medium DIP and credited start. Keep five lives available. For each act, sample 520 gameplay frames with selector 8 active and advance after forcing the clear state. Sampled frame spans can include respawn gaps.",
+        "sha256": "16b4389b8a1f9b59f9c9b72bba9ed84667d03c42cdb0426e51732c4ac3f1f743"
+      }
+    }
+  },
+  "arcade": {
+    "maze": [
+      {
+        "name": "Geometry",
+        "finding": "The writable field starts as 13 columns by 15 rows of 16-pixel ice cells. The perimeter occupies a separate eight-pixel margin. Coarse walk coordinates cover up to 7 by 8 positions with a sentinel mask for the boundaries.",
+        "z80_pcs": [
+          "$2ECD",
+          "$2DD5",
+          "$2E39"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Carving",
+        "finding": "Fill the field with ice, clear the (0,0) coarse seed, then sweep coarse grid starts. The walk picks a random cardinal direction, rejects an unavailable neighbor, then clears the intervening cell and destination and updates the visited mask. A dead-end check unwinds to the sweep. At $307C, the trace reads +B, −B, −C and −B again. The initial sweep's test at $2DF0 checks all four directions.",
+        "z80_pcs": [
+          "$2DA1",
+          "$2DD2",
+          "$2DD5",
+          "$2DF0",
+          "$2E46",
+          "$3040",
+          "$307C",
+          "$30CA",
+          "$311D"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Random state",
+        "finding": "The state at $8826 is updated by tripling its 16-bit value, then adding the old low byte to the new high byte with 8-bit wrap. Direction uses the low two bits of the resulting high byte. Capture an initial state before comparing a generated board.",
+        "z80_pcs": [
+          "$2D7C",
+          "$2E4A"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Egg candidates",
+        "finding": "Select unique tile B,C positions from B=4+4j (j=0–6) and C=3+4i (i=0–5). Adjacent candidates lie two blocks apart. Exclude (12,11), (12,15), (16,11), (16,15), then record the act's total bee count in the egg list.",
+        "z80_pcs": [
+          "$2FB2",
+          "$2FD9",
+          "$2F84",
+          "$300A",
+          "$302D"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Diamond candidates",
+        "finding": "Choose three distinct positions from the same candidate sublattice, rejecting every reserved egg coordinate and previously selected diamond. A diamond can slide and survives a blocked push.",
+        "z80_pcs": [
+          "$2F3A",
+          "$2F84",
+          "$300A",
+          "$425E",
+          "$4294"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Start positions",
+        "finding": "Pengo starts at the first clear non-diamond candidate in the central spawn list. Initial bee slots progress through the hatch states at the start of each act. The fourth slot is disabled on Acts 1–4.",
+        "z80_pcs": [
+          "$31C2",
+          "$0D66",
+          "$0D9D",
+          "$326E",
+          "$3C4B"
+        ],
+        "status": "rom+mame"
+      }
+    ],
+    "acts": [
+      {
+        "act": 1,
+        "total_bees": 6,
+        "initial_active_slots": 3,
+        "remaining_hatches": 3,
+        "bee_attribute": 1,
+        "arcade_body_colour": "green",
+        "arcade_body_rgb": [
+          0,
+          255,
+          0
+        ],
+        "coco_body_gime": "$12",
+        "medium_base_passes_per_pixel": 11,
+        "mame_medium_mean_pixels_per_frame": 0.99,
+        "mame_actor_frame_samples": 909,
+        "intermission_after": false
+      },
+      {
+        "act": 2,
+        "total_bees": 6,
+        "initial_active_slots": 3,
+        "remaining_hatches": 3,
+        "bee_attribute": 2,
+        "arcade_body_colour": "red",
+        "arcade_body_rgb": [
+          255,
+          0,
+          0
+        ],
+        "coco_body_gime": "$24",
+        "medium_base_passes_per_pixel": 11,
+        "mame_medium_mean_pixels_per_frame": 0.979,
+        "mame_actor_frame_samples": 839,
+        "intermission_after": true
+      },
+      {
+        "act": 3,
+        "total_bees": 8,
+        "initial_active_slots": 3,
+        "remaining_hatches": 5,
+        "bee_attribute": 3,
+        "arcade_body_colour": "yellow",
+        "arcade_body_rgb": [
+          255,
+          255,
+          0
+        ],
+        "coco_body_gime": "$36",
+        "medium_base_passes_per_pixel": 11,
+        "mame_medium_mean_pixels_per_frame": 0.968,
+        "mame_actor_frame_samples": 696,
+        "intermission_after": false
+      },
+      {
+        "act": 4,
+        "total_bees": 8,
+        "initial_active_slots": 3,
+        "remaining_hatches": 5,
+        "bee_attribute": 4,
+        "arcade_body_colour": "pink",
+        "arcade_body_rgb": [
+          255,
+          184,
+          255
+        ],
+        "coco_body_gime": "$3D",
+        "medium_base_passes_per_pixel": 11,
+        "mame_medium_mean_pixels_per_frame": 0.963,
+        "mame_actor_frame_samples": 628,
+        "intermission_after": true
+      },
+      {
+        "act": 5,
+        "total_bees": 8,
+        "initial_active_slots": 4,
+        "remaining_hatches": 4,
+        "bee_attribute": 5,
+        "arcade_body_colour": "orange",
+        "arcade_body_rgb": [
+          255,
+          184,
+          0
+        ],
+        "coco_body_gime": "$34",
+        "medium_base_passes_per_pixel": 10,
+        "mame_medium_mean_pixels_per_frame": 1.003,
+        "mame_actor_frame_samples": 633,
+        "intermission_after": false
+      },
+      {
+        "act": 6,
+        "total_bees": 8,
+        "initial_active_slots": 4,
+        "remaining_hatches": 4,
+        "bee_attribute": 6,
+        "arcade_body_colour": "pale yellow",
+        "arcade_body_rgb": [
+          255,
+          255,
+          81
+        ],
+        "coco_body_gime": "$37",
+        "medium_base_passes_per_pixel": 10,
+        "mame_medium_mean_pixels_per_frame": 1.032,
+        "mame_actor_frame_samples": 1085,
+        "intermission_after": true
+      },
+      {
+        "act": 7,
+        "total_bees": 8,
+        "initial_active_slots": 4,
+        "remaining_hatches": 4,
+        "bee_attribute": 7,
+        "arcade_body_colour": "light blue",
+        "arcade_body_rgb": [
+          0,
+          222,
+          255
+        ],
+        "coco_body_gime": "$1B",
+        "medium_base_passes_per_pixel": 10,
+        "mame_medium_mean_pixels_per_frame": 1.03,
+        "mame_actor_frame_samples": 891,
+        "intermission_after": false
+      },
+      {
+        "act": 8,
+        "total_bees": 10,
+        "initial_active_slots": 4,
+        "remaining_hatches": 6,
+        "bee_attribute": 8,
+        "arcade_body_colour": "yellow",
+        "arcade_body_rgb": [
+          222,
+          222,
+          0
+        ],
+        "coco_body_gime": "$36",
+        "medium_base_passes_per_pixel": 10,
+        "mame_medium_mean_pixels_per_frame": 1.003,
+        "mame_actor_frame_samples": 757,
+        "intermission_after": true
+      },
+      {
+        "act": 9,
+        "total_bees": 10,
+        "initial_active_slots": 4,
+        "remaining_hatches": 6,
+        "bee_attribute": 1,
+        "arcade_body_colour": "green",
+        "arcade_body_rgb": [
+          0,
+          255,
+          0
+        ],
+        "coco_body_gime": "$12",
+        "medium_base_passes_per_pixel": 9,
+        "mame_medium_mean_pixels_per_frame": 1.144,
+        "mame_actor_frame_samples": 1073,
+        "intermission_after": false
+      },
+      {
+        "act": 10,
+        "total_bees": 10,
+        "initial_active_slots": 4,
+        "remaining_hatches": 6,
+        "bee_attribute": 2,
+        "arcade_body_colour": "red",
+        "arcade_body_rgb": [
+          255,
+          0,
+          0
+        ],
+        "coco_body_gime": "$24",
+        "medium_base_passes_per_pixel": 9,
+        "mame_medium_mean_pixels_per_frame": 1.1,
+        "mame_actor_frame_samples": 659,
+        "intermission_after": true
+      },
+      {
+        "act": 11,
+        "total_bees": 10,
+        "initial_active_slots": 4,
+        "remaining_hatches": 6,
+        "bee_attribute": 3,
+        "arcade_body_colour": "yellow",
+        "arcade_body_rgb": [
+          255,
+          255,
+          0
+        ],
+        "coco_body_gime": "$36",
+        "medium_base_passes_per_pixel": 9,
+        "mame_medium_mean_pixels_per_frame": 1.16,
+        "mame_actor_frame_samples": 1384,
+        "intermission_after": false
+      },
+      {
+        "act": 12,
+        "total_bees": 12,
+        "initial_active_slots": 4,
+        "remaining_hatches": 8,
+        "bee_attribute": 4,
+        "arcade_body_colour": "pink",
+        "arcade_body_rgb": [
+          255,
+          184,
+          255
+        ],
+        "coco_body_gime": "$3D",
+        "medium_base_passes_per_pixel": 9,
+        "mame_medium_mean_pixels_per_frame": 1.153,
+        "mame_actor_frame_samples": 1089,
+        "intermission_after": true
+      },
+      {
+        "act": 13,
+        "total_bees": 12,
+        "initial_active_slots": 4,
+        "remaining_hatches": 8,
+        "bee_attribute": 5,
+        "arcade_body_colour": "orange",
+        "arcade_body_rgb": [
+          255,
+          184,
+          0
+        ],
+        "coco_body_gime": "$34",
+        "medium_base_passes_per_pixel": 8,
+        "mame_medium_mean_pixels_per_frame": 1.268,
+        "mame_actor_frame_samples": 938,
+        "intermission_after": false
+      },
+      {
+        "act": 14,
+        "total_bees": 12,
+        "initial_active_slots": 4,
+        "remaining_hatches": 8,
+        "bee_attribute": 6,
+        "arcade_body_colour": "pale yellow",
+        "arcade_body_rgb": [
+          255,
+          255,
+          81
+        ],
+        "coco_body_gime": "$37",
+        "medium_base_passes_per_pixel": 8,
+        "mame_medium_mean_pixels_per_frame": 1.239,
+        "mame_actor_frame_samples": 761,
+        "intermission_after": true
+      },
+      {
+        "act": 15,
+        "total_bees": 12,
+        "initial_active_slots": 4,
+        "remaining_hatches": 8,
+        "bee_attribute": 7,
+        "arcade_body_colour": "light blue",
+        "arcade_body_rgb": [
+          0,
+          222,
+          255
+        ],
+        "coco_body_gime": "$1B",
+        "medium_base_passes_per_pixel": 8,
+        "mame_medium_mean_pixels_per_frame": 1.305,
+        "mame_actor_frame_samples": 863,
+        "intermission_after": false
+      },
+      {
+        "act": 16,
+        "total_bees": 12,
+        "initial_active_slots": 4,
+        "remaining_hatches": 8,
+        "bee_attribute": 8,
+        "arcade_body_colour": "yellow",
+        "arcade_body_rgb": [
+          222,
+          222,
+          0
+        ],
+        "coco_body_gime": "$36",
+        "medium_base_passes_per_pixel": 8,
+        "mame_medium_mean_pixels_per_frame": 1.276,
+        "mame_actor_frame_samples": 1096,
+        "intermission_after": true
+      }
+    ],
+    "round_cycle_pcs": [
+      "$092D",
+      "$0B19"
+    ],
+    "game_field_palette": {
+      "ordinary_ice_attribute": 9,
+      "ordinary_ice_coco_gime": [
+        "$00",
+        "$1B",
+        "$09",
+        "$3F"
+      ],
+      "bee_shared_nonbody_coco_gime": [
+        "$1B",
+        "$3F"
+      ],
+      "evidence": [
+        "$2ECD",
+        "$2ED7",
+        "$3242",
+        "assets/arcade/color_lookup.json"
+      ]
+    },
+    "movement": [
+      {
+        "name": "Time base",
+        "finding": "MAME video runs at 2000/33 Hz. The ROM IRQ maintains the stage clock separately from the free-running foreground loop, whose $8824 pass counter increments once per loop. Pixel steps and animation masks keyed to passes therefore vary in video frames.",
+        "z80_pcs": [
+          "$0081",
+          "$0875",
+          "$09F4"
+        ],
+        "status": "rom+mame"
+      },
+      {
+        "name": "Pengo",
+        "finding": "Normal movement changes one coordinate pixel per 10 foreground passes. In credited Act 1 the position trace has 1–2 pixels per moving video frame, with 1 most common. A blocked or neutral frame can have no movement.",
+        "z80_pcs": [
+          "$31DA",
+          "$3DC6",
+          "$3DF6"
+        ],
+        "status": "rom+mame"
+      },
+      {
+        "name": "Turning",
+        "finding": "Normal turns and forward obstruction checks occur at raw actor coordinate residues (8,0) modulo 16. Off-center input can guide Pengo back to the center line within the four-pixel correction bands at $3EC1 and $3EDC. Collision checks sample the leading edge at tile coordinates.",
+        "z80_pcs": [
+          "$3E06",
+          "$3E27",
+          "$3EA6",
+          "$3EF4"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Bee",
+        "finding": "Base step is one pixel every 12 − floor((act−1)/4) − difficulty passes, where easy/medium/hard/hardest are 0/1/2/3. Alternate modes modify the divisor. The act table measures the base walk, filtering consecutive game frames with walker state 2 and the base divisor on both samples.",
+        "z80_pcs": [
+          "$324E",
+          "$33A5",
+          "$33D8",
+          "$35CC",
+          "$38D6"
+        ],
+        "status": "rom+mame"
+      },
+      {
+        "name": "Sliding block",
+        "finding": "One pixel every three passes, from the initial move through alignment at the landing. The loop checks the next cell at alignment and collects encountered bees before settling. In the credited Act 1 trace, 28 consecutive slide-frame pairs moved three pixels and seven moved four.",
+        "z80_pcs": [
+          "$3293",
+          "$43BD",
+          "$43E5",
+          "$44E9",
+          "$4529"
+        ],
+        "status": "rom+mame"
+      },
+      {
+        "name": "Blocked ice",
+        "finding": "The break effect advances on the global 32-pass grid. The stage count starts at nine and displays eight intermediate steps before removal. The initial state takes two decrements and subsequent steps each take eight. Egg ice changes the late-stage display and adds scoring phases on the 16/64-pass grid. Pengo's separate blocked-push state lasts 21–23 frames in sampled credited Act 1.",
+        "z80_pcs": [
+          "$42B1",
+          "$42DC",
+          "$495D",
+          "$4972",
+          "$49C8",
+          "$4A17",
+          "$4AE5"
+        ],
+        "status": "rom+mame"
+      },
+      {
+        "name": "Wall shake",
+        "finding": "A wall push enters a dedicated animation, toggles the corresponding perimeter graphics, tests all four bee records and returns to walking after the animation delay. Shaking one wall affects eligible walking bees exactly on that wall's contact coordinate, independent of distance along that wall. Raw B is $10/$F0 or raw C is $18/$D8 according to the wall. The controlled wall push occupied frames 5401–5424 (24 frames).",
+        "z80_pcs": [
+          "$426C",
+          "$4290",
+          "$3FE9",
+          "$4023",
+          "$40BC",
+          "$4167",
+          "$41A3"
+        ],
+        "status": "rom+controlled-mame"
+      },
+      {
+        "name": "Stun",
+        "finding": "An eligible moving bee aligns to the grid before freezing. The two timed stun states use 5 and 8 decrements at $8824=0, nominally 13×256 passes across the two states, with shared-clock phase affecting entry timing. The wall probe's bee entered alignment at 5406, froze at 5418 and resumed walking at 5715 (297 frozen frames). Touching a stunned bee initiates a squash before that timer ends.",
+        "z80_pcs": [
+          "$3AAD",
+          "$39C3",
+          "$338E",
+          "$3A01",
+          "$3A0A",
+          "$3A6C"
+        ],
+        "status": "rom+controlled-mame"
+      }
+    ],
+    "timing_samples": {
+      "pengo_normal_passes_per_pixel": 10,
+      "slide_passes_per_pixel": 3,
+      "natural_act_1_slide_frame_pairs": {
+        "3_pixels": 28,
+        "4_pixels": 7
+      },
+      "natural_act_1_blocked_push_frames_range": [
+        21,
+        23
+      ],
+      "wall": {
+        "run": "wall",
+        "push_enter_frame": 5401,
+        "push_exit_frame": 5425,
+        "bee_alignment_frame": 5406,
+        "bee_frozen_frame": 5418,
+        "bee_resume_frame": 5715,
+        "freeze_stage_counter_values": [
+          5,
+          8
+        ],
+        "freeze_counter_period_passes": 256
+      },
+      "hatch": {
+        "run": "natural",
+        "select_frame": 5256,
+        "walk_frame": 5383
+      },
+      "flee": {
+        "run": "last",
+        "flee_frame": 5429,
+        "shrink_frame": 5574,
+        "clear_frame": 5696
+      }
+    },
+    "score_units_pcs": [
+      "$28AF",
+      "$2BAE",
+      "$2BA8"
+    ],
+    "scoring": [
+      {
+        "event": "Disintegrate ordinary ice",
+        "points": 30,
+        "pcs": [
+          "$49DB",
+          "$49E0"
+        ]
+      },
+      {
+        "event": "Disintegrate egg block",
+        "points": 500,
+        "pcs": [
+          "$4AFD",
+          "$4B00"
+        ]
+      },
+      {
+        "event": "Crush 1 / 2 / 3 / 4 bees with one block",
+        "points": [
+          400,
+          1600,
+          3200,
+          6400
+        ],
+        "pcs": [
+          "$4564",
+          "$3BEE",
+          "$3C01"
+        ]
+      },
+      {
+        "event": "Squash stunned bee by contact",
+        "points": 100,
+        "pcs": [
+          "$3A86",
+          "$3A89"
+        ]
+      },
+      {
+        "event": "Three consecutive diamonds off / along a wall",
+        "points": [
+          10000,
+          5000
+        ],
+        "pcs": [
+          "$464A",
+          "$4863",
+          "$4896",
+          "$46C0",
+          "$46DB",
+          "$4728"
+        ]
+      },
+      {
+        "event": "One extra life at DIP-selected threshold",
+        "points": [
+          30000,
+          50000
+        ],
+        "pcs": [
+          "$2BDE",
+          "$2C06"
+        ],
+        "kind": "threshold"
+      }
+    ],
+    "time_bonus": {
+      "ranges": [
+        {
+          "first_second": 0,
+          "last_second": 19,
+          "points": 5000
+        },
+        {
+          "first_second": 20,
+          "last_second": 29,
+          "points": 2000
+        },
+        {
+          "first_second": 30,
+          "last_second": 39,
+          "points": 1000
+        },
+        {
+          "first_second": 40,
+          "last_second": 49,
+          "points": 500
+        },
+        {
+          "first_second": 50,
+          "last_second": 59,
+          "points": 10
+        },
+        {
+          "first_second": 60,
+          "last_second": null,
+          "points": 0
+        }
+      ],
+      "pcs": [
+        "$0AC2",
+        "$0AD4",
+        "$0AFB",
+        "$0B09"
+      ]
+    },
+    "intermission_acts": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "intermission_call": "$0B16",
+    "sno_bee_ai": [
+      {
+        "name": "Reveal",
+        "finding": "Egg-bearing blocks flash at round start and the hatch sequence requests a fresh reveal. The reveal flag and repeat count are set at ready exit or after an egg-backed transition. The shared reveal countdown is loaded with 14 and decremented on the 16-pass grid, with eight phases initially.",
+        "z80_pcs": [
+          "$09DF",
+          "$3C42",
+          "$4B48",
+          "$4B69",
+          "$4B9B"
+        ],
+        "status": "rom+mame"
+      },
+      {
+        "name": "Hatch",
+        "finding": "Reserve counters and coordinates supply a replacement only when an actor slot is free. The ROM starts the hatch animation, sets six shape steps and advances them with four decrements per shape on the 64-pass grid. The three Act 1 records entered state $0F on frame 5256 and began walking on frame 5383 in the natural trace.",
+        "z80_pcs": [
+          "$3C4B",
+          "$3C6C",
+          "$3CEB",
+          "$3CFF"
+        ],
+        "status": "rom+mame"
+      },
+      {
+        "name": "Roam and chase",
+        "finding": "Hatch chooses one of eight behavior states. Tile alignment dispatches random roaming or coordinate-dependent pursuit and permits changes to direction and stepping divisor. Eligible ordinary obstruction can move the bee into block-disintegration behavior. Egg coordinates and diamonds are excluded by that route.",
+        "z80_pcs": [
+          "$33D8",
+          "$346A",
+          "$3649",
+          "$37FA",
+          "$3843",
+          "$38D6"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Stun and kills",
+        "finding": "Wall shake or the diamond award can transition eligible walking bees into alignment and timed stun. Sliding blocks place intercepted bees in carried/crushed states. Pengo contact with an incapacitated bee awards the squash and decrements the remaining count after its animation.",
+        "z80_pcs": [
+          "$4184",
+          "$444E",
+          "$4566",
+          "$4790",
+          "$3A6C",
+          "$3C31"
+        ],
+        "status": "rom"
+      },
+      {
+        "name": "Flee and timeout",
+        "finding": "At cell alignment, two remaining bees reset the short IRQ counter. With fewer than three, a high byte of at least three enables the flee branch. Two minutes on the stage clock independently enable it. The bee targets a selected corner and uses a seven-pass base period. The late MAME probe verified the two-minute route. In the controlled last-bee run, flee began on frame 5429, shrinking began at 5574 and the count reached zero at 5696.",
+        "z80_pcs": [
+          "$0068",
+          "$33E6",
+          "$3403",
+          "$346A",
+          "$348C",
+          "$34F3",
+          "$3D2C"
+        ],
+        "status": "rom+controlled-mame"
+      },
+      {
+        "name": "Death and respawn",
+        "finding": "The collision latch leads to a death interlude, banks elapsed round time, decrements lives and keeps the current board and remaining-bee/egg data for a same-player retry. The resume path recreates presentation, finds clear spawn positions and resets actor modes. The normal Act 1 trace shows death at 6468 and ready at 6921. The next life starts the gameplay cue after ready ends; last life leads to the ranking check.",
+        "z80_pcs": [
+          "$0CD2",
+          "$0CF0",
+          "$0D18",
+          "$0E38",
+          "$08D6",
+          "$0D66",
+          "$0DD0",
+          "$0ED7"
+        ],
+        "status": "rom+mame"
+      }
+    ]
+  },
+  "audio": {
+    "request": {
+      "selector_write_pc": "$1883",
+      "pending_write_pc": "$1885",
+      "music_request": "$1889",
+      "effect_a_request": "$18AF",
+      "effect_b_request": "$18C7",
+      "explicit_stop_value": "$FF",
+      "selector_priority": "Lower or equal number can replace an active selector subject to the request gate. A higher number is rejected.",
+      "gate": "Nonzero music/A requests require $8819 set. With Demo Sounds on, B bypasses this gate and still observes slot priority.",
+      "explicit_stop_pcs": [
+        "$18A4",
+        "$18C3",
+        "$18E8"
+      ],
+      "explicit_stop_behavior": "The wrappers clear slot activity. The normal effect end handler releases the voice override. The diamond exit follows the B stop with silent effect-b-08."
+    },
+    "sequencer": {
+      "tick": "$1A99",
+      "table_dispatch": "$1C68",
+      "stop": "$1B5B",
+      "mix_copy_pcs": [
+        "$00CB",
+        "$00E3"
+      ],
+      "slots": [
+        [
+          "$8C60",
+          "$7000",
+          0
+        ],
+        [
+          "$8C70",
+          "$7020",
+          1
+        ],
+        [
+          "$8C80",
+          "$7040",
+          2
+        ],
+        [
+          "$8C90",
+          "$7060",
+          1
+        ],
+        [
+          "$8CA0",
+          "$7070",
+          2
+        ]
+      ],
+      "arbitration": "A replaces music output on voice 1 while $8CBC is set. B does likewise on voice 2 via $8CBD. Music advances independently behind both and always owns voice 0."
+    },
+    "selectors": [
+      {
+        "id": 0,
+        "selector": "music-00",
+        "pointer": "$70E0",
+        "behavior": "one-shot",
+        "isolated_ticks": 15,
+        "command_bytes": 113,
+        "status": "verified",
+        "trigger": "Accepted coin produces the credit cue, including entry from attract.",
+        "call_sites": [
+          "$038D"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 4803,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "selector": "music-01",
+        "pointer": "$7400",
+        "behavior": "one-shot",
+        "isolated_ticks": 271,
+        "command_bytes": 771,
+        "status": "verified",
+        "trigger": "Maze construction begins after wall and ice-field setup, outside rack test.",
+        "call_sites": [
+          "$2DB3"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 4873,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "selector": "music-02",
+        "pointer": "$7D00",
+        "behavior": "one-shot",
+        "isolated_ticks": 161,
+        "command_bytes": 547,
+        "status": "verified",
+        "trigger": "Ready sequence after new maze setup or life restart. The caller first clears the three music slots.",
+        "call_sites": [
+          "$09BA"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 5095,
+            "result": "selector write"
+          },
+          {
+            "run": "natural",
+            "frame": 6921,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "selector": "music-03",
+        "pointer": "$7280",
+        "behavior": "one-shot",
+        "isolated_ticks": 121,
+        "command_bytes": 423,
+        "status": "verified",
+        "trigger": "Third consecutive diamond lands in a valid row or column, initiating the Diamond Bonus sequence.",
+        "call_sites": [
+          "$465E"
+        ],
+        "mame": [
+          {
+            "run": "diamond",
+            "frame": 5271,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "selector": "music-04",
+        "pointer": "$7780",
+        "behavior": "one-shot",
+        "isolated_ticks": 209,
+        "command_bytes": 1017,
+        "status": "verified",
+        "trigger": "Round-clear transition, after remaining bees reach zero and pending actor/block activity settles. Rack test also calls this handler.",
+        "call_sites": [
+          "$0A2D"
+        ],
+        "mame": [
+          {
+            "run": "clear",
+            "frame": 5343,
+            "result": "selector write"
+          },
+          {
+            "run": "acts",
+            "frame": 4873,
+            "result": "request reached; no selector write"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "selector": "music-05",
+        "pointer": "$7480",
+        "behavior": "one-shot",
+        "isolated_ticks": 161,
+        "command_bytes": 395,
+        "status": "verified",
+        "trigger": "Pengo death confirmed by the collision and post-action checks.",
+        "call_sites": [
+          "$0CDA"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 6468,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "selector": "music-06",
+        "pointer": "$70FF",
+        "behavior": "silent",
+        "isolated_ticks": 5,
+        "command_bytes": 15,
+        "status": "stop",
+        "trigger": "Silent selector requested after the final life. A still-active lower-numbered cue may reject it.",
+        "call_sites": [
+          "$0EDC"
+        ],
+        "mame": [
+          {
+            "run": "rank",
+            "frame": 8002,
+            "result": "request reached; no selector write"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "selector": "music-07",
+        "pointer": "$7580",
+        "behavior": "one-shot",
+        "isolated_ticks": 763,
+        "command_bytes": 3347,
+        "status": "verified",
+        "trigger": "Even-act intermission starts after the time-bonus display.",
+        "call_sites": [
+          "$1D2B"
+        ],
+        "mame": [
+          {
+            "run": "rack",
+            "frame": 5659,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "selector": "music-08",
+        "pointer": "$7800",
+        "behavior": "loop",
+        "isolated_ticks": 576,
+        "command_bytes": 2651,
+        "status": "verified",
+        "trigger": "Gameplay music starts when the ready cue releases its slot. The late-bee flee handler resets sound tempo and restarts this loop.",
+        "call_sites": [
+          "$09F0",
+          "$3424"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 5256,
+            "result": "selector write"
+          },
+          {
+            "run": "late",
+            "frame": 5392,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "selector": "music-09",
+        "pointer": "$7E80",
+        "behavior": "one-shot",
+        "isolated_ticks": 1561,
+        "command_bytes": 4411,
+        "status": "verified",
+        "trigger": "Score qualifies for the initials/ranking presentation.",
+        "call_sites": [
+          "$25A0"
+        ],
+        "mame": [
+          {
+            "run": "rank",
+            "frame": 8130,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "selector": "effect-a-01",
+        "pointer": "$71C0",
+        "behavior": "one-shot",
+        "isolated_ticks": 29,
+        "command_bytes": 99,
+        "status": "verified",
+        "trigger": "Extra-life threshold crossed (player 2 joins the same handler via $2C22) or time-bonus award for a clear below one minute.",
+        "call_sites": [
+          "$2C02",
+          "$0ACA"
+        ],
+        "mame": [
+          {
+            "run": "rank",
+            "frame": 5453,
+            "result": "selector write"
+          },
+          {
+            "run": "clear",
+            "frame": 5590,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "selector": "effect-a-02",
+        "pointer": "$7230",
+        "behavior": "one-shot",
+        "isolated_ticks": 36,
+        "command_bytes": 39,
+        "status": "verified",
+        "trigger": "Pengo starts disintegrating a blocked ordinary or egg-bearing ice block.",
+        "call_sites": [
+          "$42B1"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 5401,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "selector": "effect-a-03",
+        "pointer": "$7250",
+        "behavior": "one-shot",
+        "isolated_ticks": 21,
+        "command_bytes": 33,
+        "status": "verified",
+        "trigger": "Pengo pushes a perimeter wall and enters the wall-shake sequence.",
+        "call_sites": [
+          "$4290"
+        ],
+        "mame": [
+          {
+            "run": "wall",
+            "frame": 5401,
+            "result": "selector write"
+          },
+          {
+            "run": "rank",
+            "frame": 3058,
+            "result": "request reached; no selector write"
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "selector": "effect-a-04",
+        "pointer": "$7340",
+        "behavior": "one-shot",
+        "isolated_ticks": 20,
+        "command_bytes": 75,
+        "status": "verified",
+        "trigger": "Sliding block settles. The same call runs after a diamond landing and any diamond bonus sequence.",
+        "call_sites": [
+          "$455C"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 5349,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "selector": "effect-a-05",
+        "pointer": "$7390",
+        "behavior": "one-shot",
+        "isolated_ticks": 16,
+        "command_bytes": 87,
+        "status": "verified",
+        "trigger": "Pengo starts an ice or diamond slide.",
+        "call_sites": [
+          "$425A"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 5344,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "selector": "effect-a-06",
+        "pointer": "$71E0",
+        "behavior": "one-shot",
+        "isolated_ticks": 385,
+        "command_bytes": 591,
+        "status": "unverified",
+        "trigger": "Audible finite entry. No effect-A trigger is established. The effect-B table points at the same phrase for its selector 7.",
+        "call_sites": [],
+        "mame": []
+      },
+      {
+        "id": 16,
+        "selector": "effect-a-07",
+        "pointer": "$70FF",
+        "behavior": "silent",
+        "isolated_ticks": 5,
+        "command_bytes": 15,
+        "status": "stop",
+        "trigger": "Silent entry. No caller is established.",
+        "call_sites": [],
+        "mame": []
+      },
+      {
+        "id": 17,
+        "selector": "effect-b-01",
+        "pointer": "$7100",
+        "behavior": "one-shot",
+        "isolated_ticks": 65,
+        "command_bytes": 171,
+        "status": "verified",
+        "trigger": "A bee enters the corner-flee route at alignment after the late timer or final-bee condition.",
+        "call_sites": [
+          "$3429"
+        ],
+        "mame": [
+          {
+            "run": "late",
+            "frame": 5392,
+            "result": "selector write"
+          },
+          {
+            "run": "last",
+            "frame": 5429,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "selector": "effect-b-02",
+        "pointer": "$7740",
+        "behavior": "one-shot",
+        "isolated_ticks": 28,
+        "command_bytes": 159,
+        "status": "verified",
+        "trigger": "Pengo catches a stunned bee and the squash animation begins.",
+        "call_sites": [
+          "$3A8E"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 3118,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "selector": "effect-b-03",
+        "pointer": "$7140",
+        "behavior": "one-shot",
+        "isolated_ticks": 49,
+        "command_bytes": 279,
+        "status": "verified",
+        "trigger": "A replacement bee starts its hatch animation from a hidden egg.",
+        "call_sites": [
+          "$3CBA"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 5256,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "selector": "effect-b-04",
+        "pointer": "$7320",
+        "behavior": "one-shot",
+        "isolated_ticks": 33,
+        "command_bytes": 51,
+        "status": "verified",
+        "trigger": "Pengo's disintegration animation identifies a hidden egg in the target block.",
+        "call_sites": [
+          "$495D"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 5881,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "selector": "effect-b-05",
+        "pointer": "$73C0",
+        "behavior": "one-shot",
+        "isolated_ticks": 13,
+        "command_bytes": 87,
+        "status": "verified",
+        "trigger": "A sliding ice block settles with one or more bees caught.",
+        "call_sites": [
+          "$4566"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 7586,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "selector": "effect-b-06",
+        "pointer": "$71F0",
+        "behavior": "one-shot",
+        "isolated_ticks": 31,
+        "command_bytes": 105,
+        "status": "verified",
+        "trigger": "A bee enters the first wall or diamond stun animation state.",
+        "call_sites": [
+          "$39CD"
+        ],
+        "mame": [
+          {
+            "run": "natural",
+            "frame": 3068,
+            "result": "selector write"
+          },
+          {
+            "run": "wall",
+            "frame": 5418,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "selector": "effect-b-07",
+        "pointer": "$71E0",
+        "behavior": "one-shot",
+        "isolated_ticks": 385,
+        "command_bytes": 591,
+        "status": "verified",
+        "trigger": "Diamond Bonus points start counting into the score after the flashing sequence.",
+        "call_sites": [
+          "$46BD"
+        ],
+        "mame": [
+          {
+            "run": "diamond",
+            "frame": 5570,
+            "result": "selector write"
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "selector": "effect-b-08",
+        "pointer": "$70FF",
+        "behavior": "silent",
+        "isolated_ticks": 5,
+        "command_bytes": 15,
+        "status": "stop",
+        "trigger": "Silent selector requested after the diamond count-up. The preceding explicit stop clears slot B.",
+        "call_sites": [
+          "$470B"
+        ],
+        "mame": [
+          {
+            "run": "diamond",
+            "frame": 5770,
+            "result": "selector write"
+          }
+        ]
+      }
+    ],
+    "gmc_budget": {
+      "codec_sha256": "3469e4bf30ae49f8d446ef2f509d634474c52a02ce3d92296a6187cb6078c40e",
+      "codec_source": "LadyBug scripts/gmc_lzss.py, read-only",
+      "stream_sizes": "Expanded and independently LZSS-compressed byte pairs for each unique stream; independently compressed sizes differ from concatenation sizes.",
+      "per_unique_stream": [
+        {
+          "cue_ids": [
+            0
+          ],
+          "current": [
+            113,
+            87
+          ],
+          "packed_proposal": [
+            89,
+            86
+          ]
+        },
+        {
+          "cue_ids": [
+            1
+          ],
+          "current": [
+            771,
+            147
+          ],
+          "packed_proposal": [
+            606,
+            123
+          ]
+        },
+        {
+          "cue_ids": [
+            2
+          ],
+          "current": [
+            547,
+            198
+          ],
+          "packed_proposal": [
+            430,
+            192
+          ]
+        },
+        {
+          "cue_ids": [
+            3
+          ],
+          "current": [
+            423,
+            150
+          ],
+          "packed_proposal": [
+            333,
+            143
+          ]
+        },
+        {
+          "cue_ids": [
+            4
+          ],
+          "current": [
+            1017,
+            275
+          ],
+          "packed_proposal": [
+            801,
+            255
+          ]
+        },
+        {
+          "cue_ids": [
+            5
+          ],
+          "current": [
+            395,
+            192
+          ],
+          "packed_proposal": [
+            311,
+            194
+          ]
+        },
+        {
+          "cue_ids": [
+            6,
+            16,
+            24
+          ],
+          "current": [
+            15,
+            15
+          ],
+          "packed_proposal": [
+            12,
+            14
+          ]
+        },
+        {
+          "cue_ids": [
+            7
+          ],
+          "current": [
+            3347,
+            656
+          ],
+          "packed_proposal": [
+            2630,
+            608
+          ]
+        },
+        {
+          "cue_ids": [
+            8
+          ],
+          "current": [
+            2651,
+            614
+          ],
+          "packed_proposal": [
+            2084,
+            569
+          ]
+        },
+        {
+          "cue_ids": [
+            9
+          ],
+          "current": [
+            4411,
+            711
+          ],
+          "packed_proposal": [
+            3512,
+            619
+          ]
+        },
+        {
+          "cue_ids": [
+            10
+          ],
+          "current": [
+            99,
+            42
+          ],
+          "packed_proposal": [
+            82,
+            38
+          ]
+        },
+        {
+          "cue_ids": [
+            11
+          ],
+          "current": [
+            39,
+            38
+          ],
+          "packed_proposal": [
+            32,
+            34
+          ]
+        },
+        {
+          "cue_ids": [
+            12
+          ],
+          "current": [
+            33,
+            31
+          ],
+          "packed_proposal": [
+            27,
+            28
+          ]
+        },
+        {
+          "cue_ids": [
+            13
+          ],
+          "current": [
+            75,
+            57
+          ],
+          "packed_proposal": [
+            62,
+            56
+          ]
+        },
+        {
+          "cue_ids": [
+            14
+          ],
+          "current": [
+            87,
+            60
+          ],
+          "packed_proposal": [
+            72,
+            56
+          ]
+        },
+        {
+          "cue_ids": [
+            15
+          ],
+          "current": [
+            591,
+            96
+          ],
+          "packed_proposal": [
+            492,
+            80
+          ]
+        },
+        {
+          "cue_ids": [
+            17
+          ],
+          "current": [
+            171,
+            83
+          ],
+          "packed_proposal": [
+            142,
+            80
+          ]
+        },
+        {
+          "cue_ids": [
+            18
+          ],
+          "current": [
+            159,
+            59
+          ],
+          "packed_proposal": [
+            132,
+            55
+          ]
+        },
+        {
+          "cue_ids": [
+            19
+          ],
+          "current": [
+            279,
+            167
+          ],
+          "packed_proposal": [
+            232,
+            165
+          ]
+        },
+        {
+          "cue_ids": [
+            20
+          ],
+          "current": [
+            51,
+            42
+          ],
+          "packed_proposal": [
+            42,
+            39
+          ]
+        },
+        {
+          "cue_ids": [
+            21
+          ],
+          "current": [
+            87,
+            70
+          ],
+          "packed_proposal": [
+            72,
+            62
+          ]
+        },
+        {
+          "cue_ids": [
+            22
+          ],
+          "current": [
+            105,
+            63
+          ],
+          "packed_proposal": [
+            87,
+            62
+          ]
+        },
+        {
+          "cue_ids": [
+            23
+          ],
+          "current": [
+            591,
+            94
+          ],
+          "packed_proposal": [
+            492,
+            81
+          ]
+        }
+      ],
+      "test_descriptor_bytes_each": 8,
+      "test_descriptor_total_bytes": 200,
+      "window_limit_bytes": 7680,
+      "duplicate_current_stream_ids": [
+        6,
+        16,
+        24
+      ],
+      "split_method": "Greedy placement of descending-sized unique streams into the lighter page. Within each page, concatenate in cue ID order.",
+      "current": {
+        "concatenated": {
+          "cue_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "expanded_bytes": 16057,
+          "lzss_bytes": 3519,
+          "expanded_sha256": "2b50a63371e21d35290af47c8612dfa35b013cffc61174e97c3b4ba02b4f5e14",
+          "lzss_sha256": "0f7448a4916ef88782a4519763dda925aceda005ed4490ca01ab5ff5ea17b25f"
+        },
+        "page_3c": {
+          "cue_ids": [
+            0,
+            1,
+            3,
+            4,
+            9,
+            10,
+            11,
+            12,
+            17,
+            19,
+            21,
+            23
+          ],
+          "expanded_bytes": 8034,
+          "lzss_bytes": 1727,
+          "expanded_sha256": "96d1252663acc867478f4a9daa3bdd20f249f243a9ea28ad6c40ee46cf9506d0",
+          "lzss_sha256": "8383a026dfcde52e24906790b46dc8e687ac6a179d72c3a14bba230ed4da0f8d"
+        },
+        "page_3d": {
+          "cue_ids": [
+            2,
+            5,
+            6,
+            7,
+            8,
+            13,
+            14,
+            15,
+            18,
+            20,
+            22
+          ],
+          "expanded_bytes": 8023,
+          "lzss_bytes": 1893,
+          "expanded_sha256": "977166763e2f369a97cd9ec08cadaa2bd4f313c37c08d55d3dc33553f4867039",
+          "lzss_sha256": "73346afc23d67453045338fce3a4b100e9c288eec0e4d695e23007cbfd9e40d8"
+        }
+      },
+      "packed_proposal": {
+        "concatenated": {
+          "cue_ids": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "expanded_bytes": 12774,
+          "lzss_bytes": 3267,
+          "expanded_sha256": "43f8c5a16512db974a8a31b03c2253dee8ec6538bddc84f28bf47c8136e9ddaf",
+          "lzss_sha256": "92bcb37d4c4dc5a25a788043133eb5e124e28af56f64c08e0c66f47952425625"
+        },
+        "page_3c": {
+          "cue_ids": [
+            1,
+            3,
+            4,
+            6,
+            9,
+            13,
+            14,
+            18,
+            19,
+            20,
+            22,
+            23
+          ],
+          "expanded_bytes": 6383,
+          "lzss_bytes": 1541,
+          "expanded_sha256": "aca331785b21ed41fb76ee0126ff283341b1dd0c0475cad3176552d092ac121f",
+          "lzss_sha256": "74ea20b64d41b98121ce3491188d040079271cd2e5d75a959e83b32b6ac868f2"
+        },
+        "page_3d": {
+          "cue_ids": [
+            0,
+            2,
+            5,
+            7,
+            8,
+            10,
+            11,
+            12,
+            15,
+            17,
+            21
+          ],
+          "expanded_bytes": 6391,
+          "lzss_bytes": 1830,
+          "expanded_sha256": "daab7950365e5d6e54b3bbef22c6b3fd6f56c9d6ab1211558ce4e354c3212ee8",
+          "lzss_sha256": "5783c4042a0b071cdd11db476956228b4b729db621157c5526c96a5cdb4722f9"
+        }
+      },
+      "packed_proposal_format": "Three-byte tone commands keep the opcode and period low byte and combine the period high bits in bits 5–4 and attenuation in bits 3–0. All other commands keep their existing layouts.",
+      "check": "All bytecode streams matched manifest hashes. Every packed stream reversed byte-for-byte. Every LZSS stream decompressed byte-for-byte. Runtime engine and descriptor placement remain open."
+    }
+  },
+  "coco_reference_budget": {
+    "screen_count": 17,
+    "bytes_per_frame": 36000,
+    "palette_bytes_per_screen": 16,
+    "example_title": {
+      "source": "assets/coco/screens/attract-title.4bpp",
+      "expanded_bytes": 36000,
+      "expanded_sha256": "0e844b11cff5092318d2e2090e7028ab8f35baeabbcc06b0f07c152bc0847fef",
+      "chunk_capacity": 7680,
+      "chunks": [
+        {
+          "expanded_bytes": 7680,
+          "lzss_bytes": 1195,
+          "lzss_sha256": "42b2101f1ba912fc17bdf03efbcb2bd7a53b613bac3eca6c061fe9e471d45005"
+        },
+        {
+          "expanded_bytes": 7680,
+          "lzss_bytes": 1142,
+          "lzss_sha256": "8aeb451f6ead568208a03e6bd884ff4e1d0ae792fcb5dc4125eaf5018843f62a"
+        },
+        {
+          "expanded_bytes": 7680,
+          "lzss_bytes": 1074,
+          "lzss_sha256": "1b14ac8502faa5258bc44366bcb8629fd46601f6e7368deb8b607df5f0e5e8b4"
+        },
+        {
+          "expanded_bytes": 7680,
+          "lzss_bytes": 1105,
+          "lzss_sha256": "d655fd06dca37ddf6d3626419e4bc5f3a6f83f4cdfc7c2cf3dcca5868e6bec42"
+        },
+        {
+          "expanded_bytes": 5280,
+          "lzss_bytes": 742,
+          "lzss_sha256": "6dd4d2b16c3f40ee0174f9827c3a23dee67d04bfe66bc836d570a18591e75683"
+        }
+      ],
+      "total_lzss_bytes": 5258,
+      "result": "All five chunks round-trip. Production cold storage has three pages."
+    }
+  },
+  "checks": {
+    "arcade_assets": "PASS: 17 pixel-exact maps, 25 selectors and six tester ROMs within the visible window.",
+    "coco_screens": "PASS: 17 CoCo maps, native tile sizes, lossless maze rotation, seamless extensions and 4bpp round trips.",
+    "physical_hardware": "Pengo hardware display and listening are pending."
+  }
+}

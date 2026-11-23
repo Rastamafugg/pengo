@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengo game design and CoCo 3 adaptation</title>
+  <link rel="stylesheet" href="shared/css/wiki.css">
+</head>
+<body><main class="wiki-main">
+  <h1>Pengo game design</h1>
+  <p>The arcade reference is Sega set 1 revision c, driver <code>pengo</code> in MAME 0.220. The structured evidence identifies ROM program-counter addresses, register and state fields, isolated selector captures and targeted emulator runs. <a href="../assets/arcade/mechanics-reference.json">Mechanics reference</a> · <a href="extraction.html">Extraction provenance</a></p>
+
+  <h2 id="arcade">Arcade rules</h2>
+  <h3>Round flow and maze construction</h3>
+  <p>The cabinet accepts a coin, starts a credited game, generates an ice maze and runs a ready sequence. Pengo pushes freely movable ice in the chosen direction until it hits an obstruction. A blocked push disintegrates ordinary or egg-bearing ice. Diamonds can slide and survive a blocked push. Clear the round by eliminating the bees and their reserve eggs or by letting the final survivor escape. The round timer determines the clear bonus. Every even act has an intermission, and Act 16 wraps to Act 1.</p>
+  <p>The ROM fills a 13×15 field of 16-pixel blocks, then carves from seed cells on a coarser grid. It draws a random cardinal direction, rejects unavailable neighbors, clears the intervening cell and destination, and marks the destination visited. The dead-end test at <code>$307C</code> returns to the outer sweep and checks the negative B direction twice. The sweep checks all four directions. The three diamonds and reserve eggs are sampled from a 6×7 sublattice, with reserved egg coordinates excluded from diamond placement. Egg selection excludes four central coordinates. Pengo starts at the first usable cell in a central candidate list. <code>$2DA1–$2F3A</code>, <code>$3040–$3153</code>, <code>$0D66</code>.</p>
+  <h3>Act progression</h3>
+  <p>Total includes the bees that hatch into the first wave. The base speed is a one-pixel step every <code>12 − floor((act−1)/4) − difficulty</code> foreground passes. Easy, Medium, Hard and Hardest contribute 0, 1, 2 and 3. The observed means use consecutive active MAME frames in the default Medium setting, sampled in a run with forced round advances and replenished lives. They describe base walking at 2000/33 Hz and vary with foreground workload. <code>$092D</code>, <code>$324E</code>, <code>$326E</code>. <a href="intermissions.html">Eight intermission maps and measured timings</a></p>
+  <table class="wiki-table">
+    <thead><tr><th>Act</th><th>Total / first wave</th><th>Arcade bee body</th><th>CoCo GIME RGB</th><th>Medium passes/pixel</th><th>Measured pixels/frame</th><th>Intermission</th></tr></thead>
+    <tbody>
+    <tr><td>1</td><td>6 / 3</td><td>green</td><td><code>$12</code></td><td>11</td><td>0.990</td><td>—</td></tr>
+    <tr><td>2</td><td>6 / 3</td><td>red</td><td><code>$24</code></td><td>11</td><td>0.979</td><td>Yes</td></tr>
+    <tr><td>3</td><td>8 / 3</td><td>yellow</td><td><code>$36</code></td><td>11</td><td>0.968</td><td>—</td></tr>
+    <tr><td>4</td><td>8 / 3</td><td>pink</td><td><code>$3D</code></td><td>11</td><td>0.963</td><td>Yes</td></tr>
+    <tr><td>5</td><td>8 / 4</td><td>orange</td><td><code>$34</code></td><td>10</td><td>1.003</td><td>—</td></tr>
+    <tr><td>6</td><td>8 / 4</td><td>pale yellow</td><td><code>$37</code></td><td>10</td><td>1.032</td><td>Yes</td></tr>
+    <tr><td>7</td><td>8 / 4</td><td>light blue</td><td><code>$1B</code></td><td>10</td><td>1.030</td><td>—</td></tr>
+    <tr><td>8</td><td>10 / 4</td><td>yellow</td><td><code>$36</code></td><td>10</td><td>1.003</td><td>Yes</td></tr>
+    <tr><td>9</td><td>10 / 4</td><td>green</td><td><code>$12</code></td><td>9</td><td>1.144</td><td>—</td></tr>
+    <tr><td>10</td><td>10 / 4</td><td>red</td><td><code>$24</code></td><td>9</td><td>1.100</td><td>Yes</td></tr>
+    <tr><td>11</td><td>10 / 4</td><td>yellow</td><td><code>$36</code></td><td>9</td><td>1.160</td><td>—</td></tr>
+    <tr><td>12</td><td>12 / 4</td><td>pink</td><td><code>$3D</code></td><td>9</td><td>1.153</td><td>Yes</td></tr>
+    <tr><td>13</td><td>12 / 4</td><td>orange</td><td><code>$34</code></td><td>8</td><td>1.268</td><td>—</td></tr>
+    <tr><td>14</td><td>12 / 4</td><td>pale yellow</td><td><code>$37</code></td><td>8</td><td>1.239</td><td>Yes</td></tr>
+    <tr><td>15</td><td>12 / 4</td><td>light blue</td><td><code>$1B</code></td><td>8</td><td>1.305</td><td>—</td></tr>
+    <tr><td>16</td><td>12 / 4</td><td>yellow</td><td><code>$36</code></td><td>8</td><td>1.276</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+  <p>The CoCo column is the existing nearest-level GIME quantization of the arcade PROM body pen. Each normal bee palette also carries cyan and a pale highlight, mapped to <code>$1B</code> and <code>$3F</code>. Because the arcade PROM has 256 RGB colours (3R/3G/2B, including level 222) while the GIME has 64 RGB colours (2R/2G/2B, levels 0/85/170/255), naive nearest-level rounding collapses two distinct arcade colours in two cases: Acts 7 and 15 light-blue bodies <code>(0,222,255)</code> collide with cyan <code>$1B</code> <code>(0,255,255)</code>, and Acts 8 and 16 muted yellow <code>(222,222,0)</code> collides with Acts 3 and 11 bright yellow <code>$36</code> <code>(255,255,0)</code>. <strong>Approved Phase 2 shade-separation rule:</strong> gameplay screens use only 8 of 16 GIME palette slots, so apply the same explicit override used for the northern lights aurora — map light-blue <code>(0,222,255)</code> to GIME <code>$19</code> <code>(0,170,255)</code> and muted yellow <code>(222,222,0)</code> to GIME <code>$30</code> <code>(170,170,0)</code> so no two distinct arcade colours collapse onto one CoCo colour. Ordinary ice uses attribute 9, which maps to <code>$00/$1B/$09/$3F</code>. <a href="../assets/arcade/color_lookup.json">PROM lookup</a> · <a href="coco-layouts.html">CoCo RGB quantization</a></p>
+
+  <h3>Movement, walls and timers</h3>
+  <table class="wiki-table">
+    <thead><tr><th>Rule</th><th>Arcade behavior</th><th>Z80 evidence</th></tr></thead>
+    <tbody>
+    <tr><td>Pengo</td><td>One pixel per 10 foreground passes. Credited Act 1 showed 1–2 pixels per moving frame, usually 1. At cell alignment, direction selection checks the leading edge. Off-center input can guide Pengo back to alignment in the four-pixel correction bands.</td><td><code>$31DA</code>, <code>$3DC6</code>, <code>$3E06</code>, <code>$3EC1</code></td></tr>
+    <tr><td>Slide</td><td>One pixel per three passes. The block tests its next cell at alignment and carries intercepted bees to its landing. Credited Act 1 sampled 3–4 pixels per moving frame, usually 3.</td><td><code>$3293</code>, <code>$43BD</code>, <code>$43E5</code>, <code>$44E9</code>, <code>$4529</code></td></tr>
+    <tr><td>Ice disintegration</td><td>Ordinary ice shows eight intermediate steps before removal. The first takes two decrements and each subsequent step takes eight on the 32-pass grid. Pengo's separate push animation lasted 21–23 video frames in sampled Act 1. Revealed egg debris and its score display have separate timers.</td><td><code>$42DC</code>, <code>$4972</code>, <code>$49C8</code>, <code>$4A17</code>, <code>$4AE5</code></td></tr>
+    <tr><td>Wall shake</td><td>Push at a perimeter wall to toggle its graphics and test all four bee slots. The animation delay is gated by the next zero of the low foreground-pass counter. Eligible walking bees at the exact contact coordinate anywhere along that wall enter stun. The raw contact lines are <code>B=$10/$F0</code> or <code>C=$18/$D8</code> depending on direction. The controlled wall-push state lasted 24 frames.</td><td><code>$426C</code>, <code>$4023</code>, <code>$40BC</code>, <code>$4167</code></td></tr>
+    <tr><td>Stun</td><td>Bees align to the cell grid, then run freeze stages with 5 and 8 decrements at the low counter's zero. The two stages span nominally 13×256 foreground passes. In the controlled wall run, alignment lasted 12 frames and freeze lasted 297. Touching an eligible incapacitated bee starts the squash.</td><td><code>$3AAD</code>, <code>$39C3</code>, <code>$338E</code>, <code>$3A01</code>, <code>$3A0A</code></td></tr>
+    </tbody>
+  </table>
+  <p>The foreground counter at <code>$8824</code> and the video interrupt stage clock at <code>$8C5B–$8C5D</code> are separate. Use traced durations or explicit pass-based rules when calibrating the CoCo port's 60 Hz simulation.</p>
+
+  <h3>Scoring</h3>
+  <table class="wiki-table">
+    <thead><tr><th>Action</th><th>Points</th><th>Z80 evidence</th></tr></thead>
+    <tbody>
+    <tr><td>Disintegrate ordinary ice / egg block</td><td>30 / 500</td><td><code>$49DB</code>, <code>$4AFD</code></td></tr>
+    <tr><td>Crush 1 / 2 / 3 / 4 bees with one block</td><td>400 / 1,600 / 3,200 / 6,400</td><td><code>$3BEE</code>, <code>$3C01</code>, <code>$4566</code></td></tr>
+    <tr><td>Catch an incapacitated bee</td><td>100</td><td><code>$3A86</code></td></tr>
+    <tr><td>Align three consecutive diamonds across the interior / along a wall</td><td>10,000 / 5,000</td><td><code>$464A</code>, <code>$4863</code>, <code>$4896</code>, <code>$46C0</code></td></tr>
+    <tr><td>One extra life per player, selectable DIP threshold</td><td>30,000 / 50,000</td><td><code>$2BDE</code>, <code>$2C06</code></td></tr>
+    </tbody>
+  </table>
+  <p>The score accumulator stores units of ten points. Two nearby diamonds can start a proximity flash. A valid three-diamond line pauses play for the flash and count-up. Walking bees are stunned when play resumes. The wall rate applies when the entire line lies along a wall.</p>
+  <table class="wiki-table">
+    <thead><tr><th>Displayed seconds at clear</th><th>0–19</th><th>20–29</th><th>30–39</th><th>40–49</th><th>50–59</th><th>60+</th></tr></thead>
+    <tbody><tr><th>Bonus points</th><td>5,000</td><td>2,000</td><td>1,000</td><td>500</td><td>10</td><td>0</td></tr></tbody>
+  </table>
+  <p>The clear bonus uses <code>$0AC2–$0B09</code>. <a href="intermissions.html">Captured bonus tables</a> · <a href="https://arcarc.xmission.com/PDF_Arcade_Manuals_and_Schematics/Pengo_Owners_Manual_%28420-0811%29.pdf">Sega owner’s manual, scoring and option switches</a></p>
+
+  <h3>Sno-Bee states and retry</h3>
+  <table class="wiki-table">
+    <thead><tr><th>State</th><th>Transition and timing</th><th>Z80 evidence</th></tr></thead>
+    <tbody>
+    <tr><td>Egg reveal and hatch</td><td>Round start and hatches request a reveal pulse sequence. The reveal countdown uses 14 decrements on the 16-pass grid and initially eight phases. An available bee slot consumes a reserve egg and enters six hatch shapes on the 64-pass grid, with four decrements per shape. In Act 1 the three starting hatches took 127 video frames from hatch-state entry to walking.</td><td><code>$09DF</code>, <code>$3C4B</code>, <code>$3CFF</code>, <code>$4B69</code></td></tr>
+    <tr><td>Roaming, pursuit and breaking</td><td>Hatch chooses one of eight behavior indices. At cell alignment, roaming and pursuit branches choose a direction using the random state and Pengo's coordinates. Break-capable branches can disintegrate ordinary ice and avoid reserved egg/diamond cells.</td><td><code>$33D8</code>, <code>$346A</code>, <code>$37FA</code>, <code>$38D6</code></td></tr>
+    <tr><td>Corner flee</td><td>Two remaining bees reset the short IRQ clock at alignment. Fewer than three with the clock high byte at least three, or a two-minute round timer, enables the flee branch. The branch selects a corner with a seven-pass base movement divisor. In the controlled last-bee case, corner travel took 145 frames and shrinking took another 122 to clear. Natural timing from the preceding kill remains open.</td><td><code>$33E6</code>, <code>$3403</code>, <code>$348C</code>, <code>$34F3</code>, <code>$3D2C</code></td></tr>
+    <tr><td>Death and retry</td><td>The death interlude banks elapsed time and loses one life. A same-player retry retains the board, diamond positions, reserve eggs, remaining count and score, finds new playable spawn cells and resets actor activity. A final life loss goes through the rank check.</td><td><code>$0CD2</code>, <code>$0D18</code>, <code>$08D6</code>, <code>$0D66</code>, <code>$0DD0</code>, <code>$0ED7</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="audio">Arcade audio triggers</h3>
+  <p>The interrupt runs the five records through <code>$1A99</code>. <code>$1C68</code> selects pointer tables at <code>$7000/$7020/$7040</code> for the music slots <code>$8C60/$8C70/$8C80</code> and <code>$7060/$7070</code> for effect slots <code>$8C90/$8CA0</code>. The request writes the selector at <code>$1883</code> and marks the record pending at <code>$1885</code>. Lower or equal selector numbers can replace the active number in the same family. Music and effect A require credited play for nonzero requests. The Demo Sounds switch can enable effect B in attract. <code>$FF</code> clears slots through the request wrappers.</p>
+  <p>The three Namco waveform sound generator voices are numbered 0–2. Music always owns voice 0. Effect A replaces music on voice 1 when <code>$8CBC</code> is set and effect B similarly replaces voice 2 via <code>$8CBD</code>. The IRQ copies the selected per-voice register state at <code>$00CB</code> and <code>$00E3</code>. Music state advances under the overrides. The effect end handler at <code>$1B5B</code> drops its override so the current music state returns. The diamond exit clears B slot activity and then requests silent <code>effect-b-08</code> to run that end path.</p>
+  <p>Table entries keep their original selector names. Tick lengths are from isolated capture. Live playback shares the ROM's variable tempo at <code>$8CBB</code>. A MAME frame number identifies an observed request or accepted selector write, with controlled state changes marked in the run evidence. <a href="../assets/arcade/audio/gmc-runtime-cues.json">Isolated cue capture manifest</a> · <a href="../assets/arcade/mechanics-reference.json">Run methods and fingerprints</a></p>
+  <table class="wiki-table">
+    <thead><tr><th>Selector</th><th>Capture</th><th>ROM call site</th><th>Trigger evidence</th><th>MAME 0.220</th></tr></thead>
+    <tbody>
+    <tr><td><code>music-00</code></td><td>one-shot, 15 ticks</td><td><code>$038D</code></td><td><strong>Verified.</strong> Accepted coin produces the credit cue, including entry from attract.</td><td>natural 4803: selector write</td></tr>
+    <tr><td><code>music-01</code></td><td>one-shot, 271 ticks</td><td><code>$2DB3</code></td><td><strong>Verified.</strong> Maze construction begins after wall and ice-field setup, outside rack test.</td><td>natural 4873: selector write</td></tr>
+    <tr><td><code>music-02</code></td><td>one-shot, 161 ticks</td><td><code>$09BA</code></td><td><strong>Verified.</strong> Ready sequence after new maze setup or life restart. The caller first clears the three music slots.</td><td>natural 5095: selector write<br>natural 6921: selector write</td></tr>
+    <tr><td><code>music-03</code></td><td>one-shot, 121 ticks</td><td><code>$465E</code></td><td><strong>Verified.</strong> Third consecutive diamond lands in a valid row or column, initiating the Diamond Bonus sequence.</td><td>diamond 5271: selector write</td></tr>
+    <tr><td><code>music-04</code></td><td>one-shot, 209 ticks</td><td><code>$0A2D</code></td><td><strong>Verified.</strong> Round-clear transition, after remaining bees reach zero and pending actor/block activity settles. Rack test also calls this handler.</td><td>clear 5343: selector write<br>acts 4873: request reached; no selector write</td></tr>
+    <tr><td><code>music-05</code></td><td>one-shot, 161 ticks</td><td><code>$0CDA</code></td><td><strong>Verified.</strong> Pengo death confirmed by the collision and post-action checks.</td><td>natural 6468: selector write</td></tr>
+    <tr><td><code>music-06</code></td><td>silent, 5 ticks</td><td><code>$0EDC</code></td><td><strong>Stop.</strong> Silent selector requested after the final life. A still-active lower-numbered cue may reject it.</td><td>rank 8002: request reached; no selector write</td></tr>
+    <tr><td><code>music-07</code></td><td>one-shot, 763 ticks</td><td><code>$1D2B</code></td><td><strong>Verified.</strong> Even-act intermission starts after the time-bonus display.</td><td>rack 5659: selector write</td></tr>
+    <tr><td><code>music-08</code></td><td>loop, 576 ticks</td><td><code>$09F0</code>, <code>$3424</code></td><td><strong>Verified.</strong> Gameplay music starts when the ready cue releases its slot. The late-bee flee handler resets sound tempo and restarts this loop.</td><td>natural 5256: selector write<br>late 5392: selector write</td></tr>
+    <tr><td><code>music-09</code></td><td>one-shot, 1561 ticks</td><td><code>$25A0</code></td><td><strong>Verified.</strong> Score qualifies for the initials/ranking presentation.</td><td>rank 8130: selector write</td></tr>
+    <tr><td><code>effect-a-01</code></td><td>one-shot, 29 ticks</td><td><code>$2C02</code>, <code>$0ACA</code></td><td><strong>Verified.</strong> Extra-life threshold crossed (player 2 joins the same handler via $2C22) or time-bonus award for a clear below one minute.</td><td>rank 5453: selector write<br>clear 5590: selector write</td></tr>
+    <tr><td><code>effect-a-02</code></td><td>one-shot, 36 ticks</td><td><code>$42B1</code></td><td><strong>Verified.</strong> Pengo starts disintegrating a blocked ordinary or egg-bearing ice block.</td><td>natural 5401: selector write</td></tr>
+    <tr><td><code>effect-a-03</code></td><td>one-shot, 21 ticks</td><td><code>$4290</code></td><td><strong>Verified.</strong> Pengo pushes a perimeter wall and enters the wall-shake sequence.</td><td>wall 5401: selector write<br>rank 3058: request reached; no selector write</td></tr>
+    <tr><td><code>effect-a-04</code></td><td>one-shot, 20 ticks</td><td><code>$455C</code></td><td><strong>Verified.</strong> Sliding block settles. The same call runs after a diamond landing and any diamond bonus sequence.</td><td>natural 5349: selector write</td></tr>
+    <tr><td><code>effect-a-05</code></td><td>one-shot, 16 ticks</td><td><code>$425A</code></td><td><strong>Verified.</strong> Pengo starts an ice or diamond slide.</td><td>natural 5344: selector write</td></tr>
+    <tr><td><code>effect-a-06</code></td><td>one-shot, 385 ticks</td><td>—</td><td><strong>Unused duplicate (omitted in game ROM).</strong> Audible entry pointing to <code>$71E0</code>, the exact same phrase as verified <code>effect-b-07</code>; no ROM caller invokes <code>$18AF</code> with <code>B=6</code>.</td><td>Isolated capture only</td></tr>
+    <tr><td><code>effect-a-07</code></td><td>silent, 5 ticks</td><td>—</td><td><strong>Unused stop (omitted in game ROM).</strong> Silent entry pointing to <code>$70FF</code>; no ROM caller invokes <code>$18AF</code> with <code>B=7</code>.</td><td>Isolated capture only</td></tr>
+    <tr><td><code>effect-b-01</code></td><td>one-shot, 65 ticks</td><td><code>$3429</code></td><td><strong>Verified.</strong> A bee enters the corner-flee route at alignment after the late timer or final-bee condition.</td><td>late 5392: selector write<br>last 5429: selector write</td></tr>
+    <tr><td><code>effect-b-02</code></td><td>one-shot, 28 ticks</td><td><code>$3A8E</code></td><td><strong>Verified.</strong> Pengo catches a stunned bee and the squash animation begins.</td><td>natural 3118: selector write</td></tr>
+    <tr><td><code>effect-b-03</code></td><td>one-shot, 49 ticks</td><td><code>$3CBA</code></td><td><strong>Verified.</strong> A replacement bee starts its hatch animation from a hidden egg.</td><td>natural 5256: selector write</td></tr>
+    <tr><td><code>effect-b-04</code></td><td>one-shot, 33 ticks</td><td><code>$495D</code></td><td><strong>Verified.</strong> Pengo&#x27;s disintegration animation identifies a hidden egg in the target block.</td><td>natural 5881: selector write</td></tr>
+    <tr><td><code>effect-b-05</code></td><td>one-shot, 13 ticks</td><td><code>$4566</code></td><td><strong>Verified.</strong> A sliding ice block settles with one or more bees caught.</td><td>natural 7586: selector write</td></tr>
+    <tr><td><code>effect-b-06</code></td><td>one-shot, 31 ticks</td><td><code>$39CD</code></td><td><strong>Verified.</strong> A bee enters the first wall or diamond stun animation state.</td><td>natural 3068: selector write<br>wall 5418: selector write</td></tr>
+    <tr><td><code>effect-b-07</code></td><td>one-shot, 385 ticks</td><td><code>$46BD</code></td><td><strong>Verified.</strong> Diamond Bonus points start counting into the score after the flashing sequence.</td><td>diamond 5570: selector write</td></tr>
+    <tr><td><code>effect-b-08</code></td><td>silent, 5 ticks</td><td><code>$470B</code></td><td><strong>Stop.</strong> Silent selector requested after the diamond count-up. The preceding explicit stop clears slot B.</td><td>diamond 5770: selector write</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="coco">CoCo 3 adaptation</h2>
+  <p>Version 1 starts from a free-start title with a LadyBug-style Options and Keybind menu. Keyboard defaults are arrow keys for on-screen cardinal movement and Space or Z for Push. Joystick support is deferred because CoCo analog joystick scanning can interfere with GMC audio. Play is single-player and the right-side HUD retains 1P, HI and 2P positions for future expansion. The credited prompt remains a layout reference. <a href="../tiled/coco-credit-start.tmx">Credited reference</a> · <a href="lessons.html">LadyBug input and sound notes</a></p>
+  <p>From the upright arcade field, a zero-based interior cell <code>(x,y)</code> maps clockwise to CoCo <code>(14−y,x)</code>. For the full arcade maze box <code>0≤x&lt;224</code> and <code>24≤y&lt;280</code>, its pixel maps to <code>(8+255−(y−24),x)</code>. An actor with top-left <code>(x,y)</code> and height <code>h</code> maps to top-left <code>(8+256−(y−24)−h,x)</code> and renders upright. Use the same transform for push directions, collision bounds and wall identity. Active gameplay occupies x=8–263, with HUD x=264–319 and a black final scanline.</p>
+  <table class="wiki-table">
+    <thead><tr><th>CoCo arrow</th><th>CoCo movement</th><th>Equivalent upright arcade direction</th></tr></thead>
+    <tbody>
+    <tr><td>Up</td><td><code>(0,−1)</code></td><td>Left</td></tr>
+    <tr><td>Right</td><td><code>(+1,0)</code></td><td>Up</td></tr>
+    <tr><td>Down</td><td><code>(0,+1)</code></td><td>Right</td></tr>
+    <tr><td>Left</td><td><code>(−1,0)</code></td><td>Down</td></tr>
+    </tbody>
+  </table>
+  <p>Gameplay uses the measured arcade rules as fixtures. Translate video-time behavior to the CoCo 60 Hz clock and prove timing under measured actor load. The GMC SN76489 programmable sound generator replaces Namco waveforms with square-wave tones. Preserve selectors and validate game-trigger and effect arbitration traces when the CoCo engine is integrated. <a href="coco-layouts.html">Layout assets</a> · <a href="memory-map.html">Memory and audio budget</a> · <a href="roadmap.html">Implementation gates</a> · <a href="index.html">Pengo wiki</a></p>
+</main></body>
+</html>

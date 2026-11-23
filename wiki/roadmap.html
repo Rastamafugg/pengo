@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pengo implementation roadmap</title>
+  <link rel="stylesheet" href="shared/css/wiki.css">
+</head>
+<body><main class="wiki-main">
+  <h1>Pengo implementation roadmap</h1>
+  <p>Use Option A, a phased roadmap and HTML wiki with automated exit gates. Add targeted tickets when a failure spans phases or needs independent ownership. Escalate to LadyBug-style DOC-002 source-to-artifact traceability when late-stage complexity makes the phase records insufficient to identify ownership, evidence or regressions. <a href="lessons.html">LadyBug reuse</a></p>
+  <table class="wiki-table">
+    <thead><tr><th>Phase</th><th>Work</th><th>Exit criteria</th></tr></thead>
+    <tbody>
+    <tr><td>0 · Evidence and architecture</td><td>Trace the arcade mechanics and all 25 cue entries. Fix the CoCo runtime memory and presentation contracts. Size current and candidate audio payloads.</td><td>Both asset verifiers pass. Links resolve. Release-relevant unknowns have evidence status and an owning phase. Standard 4-byte audio fits three RAM windows (<code>$25–$27</code>, omitting unused <code>effect-a-06/07</code>) with lossless 3-byte packing kept in reserve.</td></tr>
+    <tr><td>1 · Hardware and framebuffer proof</td><td>Bring up boot, the fixed and scoped mappings, both physical framebuffers, a vertical IRQ and the GIME RGB mode.</td><td>Verify live code and RAM fingerprints, unique bank markers, all-RAM handoff, forced vectors and IRQ during scoped page changes. XRoar compares A/B patterns, row 204, the black bottom row and untouched guards. Monitor shows a two-cycle NOP at 16 ticks. MAME discriminates <code>$FF40</code> from mirrors.</td></tr>
+    <tr><td>2 · Asset pipeline and compositor</td><td>Build bounded boot segments, cold-screen recipes, sparse sprite streams, explicit GIME shade-separation palettes (<code>$19</code> sky blue, <code>$30</code> muted yellow) and buffer-specific save-under/damage state.</td><td>Fail the build on malformed or oversized segments. Compare generated pixels, both ownership directions and overlapping damage to fixtures in XRoar. Confirm palette and page budgets with assembled lengths.</td></tr>
+    <tr><td>3 · Pengo and block play</td><td>Introduce the rotated maze generator, grid, keyboard movement, push, slide, disintegration and wall interaction.</td><td>Seeded boards match isolated arcade fixtures after rotation. Check cardinal input, alignment correction, blocked/free pushes, diamonds, egg versus ice scoring, wall contact and settling. Resolve any unmeasured movement or wall timings required by these checks.</td></tr>
+    <tr><td>4 · Bees and round lifecycle</td><td>Add egg reveal and hatch, walk/chase/break decisions, stun, simultaneous crush, last-bee escape, extra life and same-board retry.</td><td>Deterministic state fixtures and natural input sequences confirm transitions across Acts 1–16 and wrap. Resolve the final-bee timing, replay death/respawn with state and pixel checks and validate bonus thresholds. Exercise four bees, wall shake, moving block and complete HUD in a worst-case timing run.</td></tr>
+    <tr><td>5 · Integrated GMC audio</td><td>Integrate the standard 4-byte stream reader across pages <code>$25–$27</code> (or switch to the 2-page 3-byte fallback only if GMC ROM headroom requires it) and port the verified trigger and priority routes. Keep all sound windows within bounds and the runtime independent of cartridge bank selection.</td><td>Validate each admitted selector's tick, period, attenuation and PSG writes, voice override/restoration and live loop transitions. Budget including reader, descriptors and alignment fits the allocated audio pages. Uncalled <code>effect-a-06/07</code> remain excluded from gameplay. Confirm cold mute, delay and timing under concurrent action.</td></tr>
+    <tr><td>6 · Presentation and complete play</td><td>Implement free-start title, Options/Keybinds, right HUD, ready/clear, the eight even-act intermissions and the ranking presentation for one player.</td><td>Run normal keyboard-driven start, retry, clear, intermissions, game over and qualifying ranking through XRoar. Verify settled frame pixels and timing for every presentation boundary. Remap controls and retain 1P/HI/2P geometry.</td></tr>
+    <tr><td>7 · Release qualification</td><td>Build reproducible GMC images and qualify long-run gameplay, boot, timing and physical operation.</td><td>Verify the release fingerprint, readable source intervals, RAM segment identities, game state, cycle ceilings and zero frame-time cartridge writes across a complete run. Record XRoar and MAME evidence independently of CoCo 3 hardware display, keyboard, boot and listening results.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="verification">Repeatable gates</h2>
+  <p>Run builds through <code>bash scripts/build.sh build</code> under Ubuntu WSL, or <code>./pengo.ps1 build</code> from Windows. Run <code>python3 scripts/verify_assets.py</code> after asset changes, <code>python3 scripts/verify_coco_screens.py</code> for screen assets, and <code>python3 scripts/smoke_tester.py</code> after tester changes. The game-specific XRoar fixtures are Phase 1 onward deliverables.</p>
+  <p>Bind each emulator receipt to its ROM SHA-256, branch revision and tool version. Record live-byte identity and mapping checks before interpreting runtime state. Exercise controlled states and normal input routes. At 1.78 MHz and 60 Hz the hard per-frame limit is 29,666 CPU cycles. Use calibrated <code>event_ticks / 8</code> and enforce the 27,000-cycle active target on worst-case logic, render and sound work. Capture peak samples and scenario coverage independently of averages.</p>
+  <p>Phase 1 can proceed with boot markers, framebuffer fixtures and scoped RAM proofs. Full audio integration uses the standard 4-byte reader across three pages (<code>$25–$27</code>) unless Phase 5 ROM pressure invokes the two-page packed fallback. Sparse sprite and cold-screen totals require production formats. The wall and final-bee timing items in the mechanics reference are gameplay-phase verification work.</p>
+  <p><a href="index.html">Pengo wiki</a> · <a href="game-design.html">Game design and arcade evidence</a> · <a href="memory-map.html">Memory and capacity contract</a></p>
+</main></body>
+</html>
