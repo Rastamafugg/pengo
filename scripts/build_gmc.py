@@ -141,9 +141,9 @@ def phase_assets(mode):
     manifest_path = BUILD / "pengo-gmc-manifest.json"
     for path in (rom_path, manifest_path, BUILD / f"phase{mode}-verification.json"):
         path.unlink(missing_ok=True)
-    pages, tables, asset_manifest = make_assets(fast_walkers=mode == 4)
+    pages, tables, asset_manifest = make_assets(fast_walkers=mode >= 4)
     expected_pages = {0x35, 0x36, 0x37, 0x39, 0x3A, 0x3B, 0x3F}
-    if mode == 4:
+    if mode >= 4:
         (BUILD / "pengo-opaque-walks.bin").write_bytes(packed_walkers("pengo_walk_"))
         for page, name, generator in ((0x3C, "bee-overlay", bee_overlay_code),
                                       (0x3D, "pengo-overlay", pengo_overlay_code)):
@@ -151,6 +151,14 @@ def phase_assets(mode):
             source.write_text(generator())
             pages[page] = assemble(name, source, mode)
             expected_pages.add(page)
+    audio_meta = None
+    if mode >= 5:
+        from build_audio_assets import pack_pengo_audio
+        audio_pages, _, audio_meta = pack_pengo_audio()
+        if set(audio_pages) & set(pages):
+            raise ValueError("audio page ownership collides with graphics pages")
+        pages.update(audio_pages)
+        expected_pages.update(audio_pages)
     if set(pages) != expected_pages:
         raise ValueError("invalid boot asset page ownership")
     if len(pages[0x3F]) % 2:
@@ -163,7 +171,7 @@ def phase_assets(mode):
     (BUILD / "pengo-phase2-assets.inc").write_text("\n".join(tables) + "\n")
     resident = assemble("resident", "main.s", mode)
     low_module = b""
-    if mode == 4:
+    if mode >= 4:
         labels = dict(re.findall(r"^Symbol: (\w+) .* = (\w+)$",
                                  (BUILD / "pengo-resident.map").read_text(), re.M))
         resident_end = int(labels["resident_end"], 16) - 0xC000
@@ -221,18 +229,25 @@ def phase_assets(mode):
         rom_sha256=sha256(cart.image), rom_size=len(cart.image), bank_size=BANK_BYTES,
         readable_bank_bytes=READABLE, bank_intervals="zero-based, end exclusive",
         bank_occupied_bytes=occupied, bank_free_bytes=[READABLE - size for size in occupied],
-        rom_readable_free_bytes=remaining, phase5_audio_reserve_bytes=3594,
-        rom_free_after_audio_reserve=remaining - 3594,
+        rom_readable_free_bytes=remaining,
         segments=sorted(cart.segments, key=lambda item: (item['bank'], item['start'])),
         assets=asset_manifest, game_phase=mode,
     )
-    if remaining < 3594:
-        raise ValueError("Phase 5 audio reservation does not fit in readable cartridge space")
+    if mode < 5:
+        manifest["phase5_audio_reserve_bytes"] = 3594
+        manifest["rom_free_after_audio_reserve"] = remaining - 3594
+        if remaining < 3594:
+            raise ValueError("Phase 5 audio reservation does not fit in readable cartridge space")
+    else:
+        audio_segments = [seg for seg in cart.segments if seg.get("physical_page") in (0x25, 0x26, 0x27)]
+        manifest["audio_cues"] = {str(key): value for key, value in audio_meta.items()}
+        manifest["audio_compressed_bytes"] = sum(seg["size"] for seg in audio_segments)
+        manifest["audio_expanded_bytes"] = sum(seg["expanded_size"] for seg in audio_segments)
+        manifest["engine_bytes"] = int(labels["audio_engine_end"], 16) - int(labels["audio_engine_start"], 16)
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     rom_path.write_bytes(cart.image)
     print(f"Built {len(cart.image)} bytes: resident {len(resident)}, low module {len(low_module)}, "
-          f"bootstrap {len(bootstrap)}, "
-          f"{remaining} readable ROM bytes free before Phase 5 audio")
+          f"bootstrap {len(bootstrap)}, {remaining} readable ROM bytes free")
 
 
 def main():
@@ -242,6 +257,7 @@ def main():
     mode.add_argument("--phase1", action="store_true")
     mode.add_argument("--phase2", action="store_true")
     mode.add_argument("--phase3", action="store_true")
+    mode.add_argument("--phase4", action="store_true")
     args = parser.parse_args()
     if args.phase1:
         BUILD = BUILD / "phase1"
@@ -252,8 +268,11 @@ def main():
     elif args.phase3:
         BUILD = BUILD / "phase3"
         phase_assets(3)
-    else:
+    elif args.phase4:
+        BUILD = BUILD / "phase4"
         phase_assets(4)
+    else:
+        phase_assets(5)
 
 
 if __name__ == "__main__":

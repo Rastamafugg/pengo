@@ -12,9 +12,11 @@ import tempfile
 from build_gmc import BANK_BYTES, BUILD, ROOT, sha256
 import verify_phase1 as platform
 from verify_phase1 import expected_map, pages, read_state, require, symbols, trace_records
+import verify_phase2
 from verify_phase2 import ACTIVE_CPU_LIMIT, rom_payloads
 from verify_phase3 import Art, DIAMOND, EGG, ICE, UP, DOWN, LEFT, RIGHT, PUSH, trace_options
 
+BUILD = BUILD / "phase4"
 ROM = BUILD / "pengo.rom"
 RECEIPT = BUILD / "phase4-verification.json"
 BOOT_OK = platform.BOOT_OK[:-1] + bytes((8,))
@@ -541,6 +543,9 @@ def overlap_checks(args, art, manifest):
 
 
 def main():
+    platform.BUILD = BUILD
+    platform.ROM = ROM
+    verify_phase2.BUILD = BUILD
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--xroar", default="xroar")
     parser.add_argument("--mame", default="mame")
@@ -582,7 +587,7 @@ def main():
             print("PASS: MAME arcade flee and CoCo $FF40 boot", flush=True)
             subprocess.run(["bash", "scripts/build.sh", "verify-phase3", "--xroar", args.xroar,
                             "--mame", args.mame, "--mame-rompath", str(args.mame_rompath)], check=True, cwd=ROOT)
-            regression = json.loads((BUILD / "phase3/phase3-verification.json").read_text())
+            regression = json.loads((BUILD.parent / "phase3/phase3-verification.json").read_text())
             require(regression["status"] == "pass", "Phase 3 regression receipt")
             result["regressions"] = dict(verify_phase3="pass", **regression["regressions"])
         result["status"] = "pass" if args.case is None else "case-pass"

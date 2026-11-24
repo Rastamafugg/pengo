@@ -1,15 +1,18 @@
 # Pengo for the CoCo 3
 
-Native 6809 CoCo 3 port with a playable Act 1–16 round lifecycle, arcade
-asset extraction, and standalone GMC cue testers. This checkout uses LadyBug's layout:
-`src/`, `scripts/`, `assets/arcade/`, `tiled/`, generated `build/`, and an HTML `wiki/`.
+Native 6809 CoCo 3 port with a playable Act 1–16 round lifecycle, integrated
+live GMC SN76489 audio, arcade asset extraction, and standalone GMC cue testers.
+This checkout uses LadyBug's layout: `src/`, `scripts/`, `assets/arcade/`, `tiled/`,
+generated `build/`, and an HTML `wiki/`.
 
 Run `bash scripts/build.sh game-run` in Ubuntu WSL, or `./pengo.ps1 game-run`
 from Windows, to build and launch the 512 KiB CoCo 3 game in XRoar. Use the arrow
 keys to walk, Space or Z to push, and Space or Enter to restart at Game Over.
-Gameplay audio playback, title/options, intermissions and ranking are not yet active.
-Run `bash scripts/build.sh verify-phase4` for the gameplay, emulator and legacy
-regression gates. The generated game is `build/pengo.rom`.
+Title/options, even-act intermissions and ranking are not yet active.
+Run `bash scripts/build.sh verify-phase5` for the integrated audio, gameplay,
+cycle, MAME and legacy regression gates (`verify-phase1` through `verify-phase4`,
+`verify-gmc-audio`, `verify_assets.py`, `verify_coco_screens.py` and `smoke_tester.py`).
+The generated game is `build/pengo.rom`.
 
 ## Delivered assets
 

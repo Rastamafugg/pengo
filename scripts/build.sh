@@ -24,8 +24,15 @@ case "${1:-build}" in
     PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_phase3.py "${@:2}"
     ;;
   verify-phase4)
-    "$0" game
+    PYTHONDONTWRITEBYTECODE=1 python3 scripts/build_gmc.py --phase4
     PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_phase4.py "${@:2}"
+    ;;
+  verify-phase5)
+    "$0" game
+    PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_phase5.py "${@:2}"
+    ;;
+  verify-gmc-audio)
+    PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_gmc_audio.py "${@:2}"
     ;;
   coco-screens)
     python3 scripts/build_coco_screens.py
@@ -69,5 +76,5 @@ case "${1:-build}" in
     exec xroar -machine coco3 -ram 512 -ram-init random -cart-type gmc \
       -cart-rom "$ROOT/build/audio/$group/audio-tester.rom" -cart-autorun -tv-input rgb
     ;;
-  *) echo 'usage: scripts/build.sh {game|game-run|verify-phase1|verify-phase2|verify-phase3|verify-phase4|extract|build|coco-screens|audio-tester|audio-tester-run [music|effect-a|effect-b]}' >&2; exit 2;;
+  *) echo 'usage: scripts/build.sh {game|game-run|verify-phase1|verify-phase2|verify-phase3|verify-phase4|verify-phase5|verify-gmc-audio|extract|build|coco-screens|audio-tester|audio-tester-run [music|effect-a|effect-b]}' >&2; exit 2;;
 esac

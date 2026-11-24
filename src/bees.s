@@ -182,6 +182,10 @@ bee_start_flee
         jsr maze_random
         anda #3
         sta BEE_INTENT,u
+        ifdef PHASE5
+        lda #MUSIC_GAMEPLAY
+        sta AUDIO_PENDING_MUSIC
+        endc
         lda #SFX_B_FLEE
         sta AUDIO_PENDING_SFX_B
 bee_flee_direction

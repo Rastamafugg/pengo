@@ -48,7 +48,11 @@ round_reveal_start
         lda #128
         sta ROUND_DELAY
         sta REVEAL_TICKS
+        ifdef PHASE5
+        lda #MUSIC_READY|AUDIO_MUSIC_FORCE
+        else
         lda #MUSIC_READY
+        endc
         sta AUDIO_PENDING_MUSIC
         rts
 
@@ -69,7 +73,11 @@ round_reveal
         dec ROUND_DELAY
         bne round_wait
         clr ROUND_MODE
+        ifdef PHASE5
+        lda #MUSIC_GAMEPLAY|AUDIO_MUSIC_FORCE
+        else
         lda #MUSIC_GAMEPLAY
+        endc
         sta AUDIO_PENDING_MUSIC
         jmp bee_step
 round_wait
@@ -176,7 +184,11 @@ round_retry
         dec ROUND_DELAY
         lbne round_wait
         clr ROUND_MODE
+        ifdef PHASE5
+        lda #MUSIC_GAMEPLAY|AUDIO_MUSIC_FORCE
+        else
         lda #MUSIC_GAMEPLAY
+        endc
         sta AUDIO_PENDING_MUSIC
         lda BEES_ALIVE
         suba RESERVE_EGGS
@@ -243,6 +255,10 @@ round_bonus_band
 round_bonus_found
         ldd 1,x
         std CLEAR_AWARD
+        ifdef PHASE5
+        lda #SFX_A_BONUS
+        sta AUDIO_PENDING_SFX_A
+        endc
         jmp score_add
 round_bonus
         fdb 1200

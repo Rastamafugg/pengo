@@ -39,6 +39,9 @@ init_audio
         lda #$3C
         sta PIA2_CRB
         lbsr audio_mute
+        ifdef PHASE5
+        lbsr audio_reset_state
+        endc
 
         ifdef PHASE2
         ifdef PHASE3
@@ -139,6 +142,9 @@ align_first_vbord
         ifdef PHASE4
 phase4_loop
         endc
+        ifdef PHASE5
+phase5_loop
+        endc
 phase3_loop
         else
         ifdef PHASE2
@@ -156,7 +162,14 @@ calibration_end
         ifdef PHASE3
 game_active_start
         lbsr game_step
+        ifdef PHASE5
+        lbsr frame_compose
+        lbsr frame_publish
+        lbsr game_audio_step
+frame_render_end
+        else
         lbsr frame_render
+        endc
 game_committed
         tst FB_RENDER_PENDING
         bne game_committed
@@ -285,24 +298,38 @@ map_back
         sta GIME_PAR+5
         rts
 
-audio_mute
-        lda #$9F
-        jsr audio_write
-        lda #$BF
-        jsr audio_write
-        lda #$DF
-        jsr audio_write
-        lda #$FF
-        jsr audio_write
-        rts
+        include "audio_hardware.inc"
+        ifdef PHASE5
+game_audio_step
+        lda AUDIO_PENDING_MUSIC
+        beq game_audio_sfx_a
+        clr AUDIO_PENDING_MUSIC
+        tsta
+        bpl game_audio_music_req
+        pshs a
+        lda #MUSIC_GAME_OVER
+        bsr audio_request
+        puls a
+        anda #$7F
+game_audio_music_req
+        bsr audio_request
+game_audio_sfx_a
+        lda AUDIO_PENDING_SFX_A
+        beq game_audio_sfx_b
+        clr AUDIO_PENDING_SFX_A
+        adda #9
+        bsr audio_request
+game_audio_sfx_b
+        lda AUDIO_PENDING_SFX_B
+        beq game_audio_run
+        clr AUDIO_PENDING_SFX_B
+        adda #16
+        bsr audio_request
+game_audio_run
+        lbra audio_service
 
-audio_write
-        sta GMC_PSG
-        nop
-        nop
-        nop
-        nop
-        rts
+        include "audio.s"
+        endc
         ifdef PHASE2
         include "compositor.s"
         ifdef PHASE3

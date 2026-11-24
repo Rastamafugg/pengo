@@ -35,9 +35,11 @@ phase3_maze_ready
 game_step
         lbsr input_scan
         ifdef PHASE4
+        ifndef PHASE5
         clr AUDIO_PENDING_MUSIC
         clr AUDIO_PENDING_SFX_A
         clr AUDIO_PENDING_SFX_B
+        endc
         tst POPUP_DELAY
         beq game_popup_ready
         dec POPUP_DELAY
@@ -508,6 +510,10 @@ bonus_wall
         ldx #points_wall
 bonus_award
         sta POPUP_SPRITE
+        ifdef PHASE5
+        ldb #MUSIC_DIAMOND
+        stb AUDIO_PENDING_MUSIC
+        endc
         lda BONUS_CELLS+1
         sta POPUP_CELL
         lda #48
@@ -528,12 +534,29 @@ bonus_cancel
         tst BONUS_TICKS
         beq bonus_done
         clr BONUS_TICKS
+        ifdef PHASE5
+        lda #SFX_B_STOP
+        sta AUDIO_PENDING_SFX_B
+        endc
         bra bonus_dirty
 bonus_update
         tst BONUS_TICKS
         beq bonus_done
         dec BONUS_TICKS
         lda BONUS_TICKS
+        ifdef PHASE5
+        cmpa #16
+        beq bonus_cue_count
+        tsta
+        bne bonus_flash_check
+        ldb #SFX_B_STOP
+        bra bonus_cue_store
+bonus_cue_count
+        ldb #SFX_B_DIAMOND
+bonus_cue_store
+        stb AUDIO_PENDING_SFX_B
+bonus_flash_check
+        endc
         anda #7
         cmpa #7
         beq bonus_dirty
@@ -579,6 +602,10 @@ score_compare
         blo score_high_compare
         inc EXTRA_LIFE
         inc LIVES
+        ifdef PHASE5
+        lda #SFX_A_BONUS
+        sta AUDIO_PENDING_SFX_A
+        endc
 score_high_compare
         endc
         lbsr state_scope

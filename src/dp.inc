@@ -213,12 +213,15 @@ ROUND_GENERATE       equ 7
 
 MUSIC_MAZE           equ 1
 MUSIC_READY          equ 2
+MUSIC_DIAMOND        equ 3
 MUSIC_CLEAR          equ 4
 MUSIC_DEATH          equ 5
 MUSIC_GAME_OVER      equ 6
 MUSIC_GAMEPLAY       equ 8
-SFX_A_WALL           equ 1
+AUDIO_MUSIC_FORCE    equ $80
+SFX_A_BONUS          equ 1
 SFX_A_BREAK          equ 2
+SFX_A_WALL           equ 3
 SFX_A_LAND           equ 4
 SFX_A_SLIDE          equ 5
 SFX_B_FLEE           equ 1
@@ -227,6 +230,8 @@ SFX_B_HATCH          equ 3
 SFX_B_EGG_BREAK      equ 4
 SFX_B_CRUSH          equ 5
 SFX_B_STUN           equ 6
+SFX_B_DIAMOND        equ 7
+SFX_B_STOP           equ 8
         endc
 
 MAZE_MASK            equ $01D0

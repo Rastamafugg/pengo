@@ -572,6 +572,7 @@ strip_four
         strip_columns 4
         endc
 
+        ifndef PHASE4
 restore_odd_box
         lda #16
         sta ROW_COUNT
@@ -599,6 +600,7 @@ restore_odd_row
         dec ROW_COUNT
         bne restore_odd_row
         rts
+        endc
 
 queue_cell
         sta DAMAGE_ITEM
@@ -1025,7 +1027,9 @@ frame_publish
         orcc #$50
         inc FB_RENDER_PENDING
         andcc #$EF
+        ifndef PHASE5
 frame_render_end
+        endc
         rts
 
         ifdef PHASE4
@@ -1034,12 +1038,11 @@ draw_fast_walker
         tfr x,y
         ldu #fast_pengo_walks
         cmpb #SPRITE_BEE_WALK_UP_0
-        blo draw_fast_index
+        blo draw_fast_pengo
         subb #SPRITE_BEE_WALK_UP_0
         lda #$37
         sta GIME_PAR+7
         ldu #FAST_BEE_WALKS
-draw_fast_index
         lda #17
         mul
         lslb
@@ -1053,13 +1056,36 @@ draw_fast_index
         leax d,u
         puls a
         bita #KIND_ODD
-        beq draw_fast_even
+        beq draw_fast_bee_even
         leax 128,x
         lbsr restore_odd_underlay
-        lbra core_scope
-draw_fast_even
+        lda #CORE_PAGE
+        sta GIME_PAR+7
+        rts
+draw_fast_bee_even
         lbsr write_opaque_box
-        lbra core_scope
+        lda #CORE_PAGE
+        sta GIME_PAR+7
+        rts
+draw_fast_pengo
+        lda #17
+        mul
+        lslb
+        rola
+        lslb
+        rola
+        lslb
+        rola
+        lslb
+        rola
+        leax d,u
+        puls a
+        bita #KIND_ODD
+        beq draw_fast_pengo_even
+        leax 128,x
+        lbra restore_odd_underlay
+draw_fast_pengo_even
+        lbra write_opaque_box
         endc
 
         ifdef PHASE3

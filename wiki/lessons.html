@@ -41,4 +41,18 @@
 <li>Keep the fixed low module between the mutable-state range and decode scratch; enforce the upper boundary in the cartridge builder. Preserve the fixed stack and scope only data through PAR7.</li>
 <li>For arcade flee, use the traced clock threshold and alignment dispatch, not the elapsed frames from one kill. Trigger the kill with inputs after a controlled actor setup to separate the actual Z80 state transitions from timer-injected evidence.</li>
 </ul>
+<h2>Scoped GMC audio fixture</h2>
+<ul>
+<li>Drive each track from fixed PAR6 and keep its cursor, wait counter and tone state in fixed PAR0. Restore <code>PAR7=$3F</code> before mixing the voices. The audio pages <code>$25–$27</code> load directly below the ROM-selected physical range and outside the boot staging and framebuffer allocations.</li>
+<li>Decode music into its own tone and attenuation state on every active tick. Choose the final voice owner after decoding all three tracks so an ending effect restores the current music values in that same tick. Compare with the last programmed PSG state before sending changed values.</li>
+<li>Bound each stream to one change per owned voice between waits. A looping stream ends after a positive wait so its end marker can return directly to the first command without an extra service tick. Verify this transition against PSG writes in a trace. <a href="roadmap.html#gmc-audio-fixture">Fixture results</a></li>
+</ul>
+<h2>Phase 5 integrated GMC audio</h2>
+<ul>
+<li>Keep active-frame audio inside the timed window after <code>frame_publish</code> and never interrupt <code>PAR7</code>-executed callers without restoring <code>PAR7=$3F</code> before mixing voices from fixed <code>PAR6</code> and <code>PAR0</code>.</li>
+<li>Pre-encoding stripped SN76489 streams as 3-byte register triples (plus repeat waits <code>$02</code>, multi-voice mute <code>$1E</code>, and stop <code>$00</code>) removes runtime latch assembly and bit-mask shifting while preserving cycle-exact stripped 4-byte stream output via round-trip verification.</li>
+<li>On the 6809, <code>CLR addr</code> clears both <code>Z</code> and <code>N</code> (setting <code>N=0</code>). Reload or <code>TSTA</code> before branching on bit 7 (such as <code>AUDIO_MUSIC_FORCE</code> in <code>AUDIO_PENDING_MUSIC</code>) after clearing a pending mailbox.</li>
+<li>Clear pending audio mailboxes when consumed in <code>game_audio_step</code> (with <code>init_audio</code> setting initial <code>MUSIC_READY</code>) rather than unconditionally at the top of <code>game_step</code>, so boot requests survive to frame 1 while <code>AUDIO_MUSIC_FORCE</code> safely stops any active track before admitting a new reveal or retry track.</li>
+<li>Track programmed register state in <code>AUDIO_OUTPUT</code> across cues so unchanged tones across cue transitions emit only updated attenuation bytes, and keep XRoar cycle traces free of <code>-trap-trace-n 1</code> on <code>$FF41</code> because single-instruction trap limits truncate <code>monitor("trace 1")</code> output.</li>
+</ul>
 <p><a href="roadmap.html#verification">Verification gates</a> · <a href="index.html">Pengo wiki</a></p></main></body></html>
