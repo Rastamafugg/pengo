@@ -41,7 +41,11 @@ init_audio
         lbsr audio_mute
 
         ifdef PHASE2
+        ifdef PHASE3
+        lbsr init_game
+        else
         lbsr init_fixture
+        endc
         bra init_video
         else
         ldx #FB_BLACK_ROW
@@ -131,10 +135,14 @@ align_first_vbord
         beq align_first_vbord
         andcc #$EF
 
+        ifdef PHASE3
+phase3_loop
+        else
         ifdef PHASE2
 phase2_loop
         else
 phase1_loop
+        endc
         endc
 calibration_start
         nop
@@ -142,6 +150,15 @@ calibration_start
         nop
         nop
 calibration_end
+        ifdef PHASE3
+game_active_start
+        lbsr game_step
+        lbsr frame_render
+game_committed
+        tst FB_RENDER_PENDING
+        bne game_committed
+        bra phase3_loop
+        else
         ifdef PHASE2
         lbsr fixture_step
         lbsr frame_render
@@ -184,6 +201,7 @@ scope_restored
 scope_fault
         inc SCOPE_FAULTS
         lda #3
+        endc
         endc
 runtime_fault
         orcc #$50
@@ -284,7 +302,13 @@ audio_write
         rts
         ifdef PHASE2
         include "compositor.s"
+        ifdef PHASE3
+        include "maze.s"
+        include "input.s"
+        include "gameplay.s"
+        else
         include "phase2_fixture.s"
+        endc
         include "pengo-phase2-assets.inc"
         endc
         end

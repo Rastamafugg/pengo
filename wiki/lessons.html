@@ -26,4 +26,11 @@
 <li>Pack separate streams for even and odd pixel starts; odd starts can share the first or last byte with background pixels. Keep each stream inside one mapped asset page and exercise the separate framebuffer page boundary on row 204. Compare full packed frames and check guard bytes independently.</li>
 <li>Use the verifier's Python interpreter for the audio regression by default. Ubuntu WSL's Python 3.8 cannot evaluate the reused <code>list[int]</code> annotation at import time; postponing annotation evaluation keeps the same helper compatible. Default tester builds read the retained compressed trace. Only explicit refresh during extraction copies files from <code>build/cues</code>, so an ignored capture cannot replace versioned provenance during verification.</li>
 </ul>
-<p><a href="roadmap.html#verification">Phase 2 verification</a> · <a href="index.html">Pengo wiki</a></p></main></body></html>
+<h2>Phase 3 maze and render costs</h2>
+<ul>
+<li>Read operands and tables as data, not encrypted opcode listings. The set 1 rev c Z80 sweep starts at already visited coarse cells and the walk's dead-end test omits the positive C check. Inject an Act 1 seed at <code>$2DD5</code>, compare the realized tile RAM and sample order at <code>$2E38</code>, and invoke the existing <code>$0D66</code> spawn routine explicitly. The normal first-round setup uses a separate fixed spawn path.</li>
+<li>Test simultaneous effects rather than extrapolating from isolated blitters. Combining an odd slide, moving Pengo, egg removal, wall shake and score carry initially missed a vertical commit. Expand opaque odd blocks and HUD digits once at boot; render repeated wall tiles by row; flag changed HUD cells for both owners in one scoped visit. The save-under, damage, capture and draw order is unchanged.</li>
+<li><code>LEAX</code> and <code>LEAY</code> update the zero flag on 6809; <code>LEAU</code> and <code>LEAS</code> do not. A HUD digit loop using <code>LEAU</code> with <code>BNE</code> ran past its intended three-byte score. Use an instruction that sets the branch condition explicitly.</li>
+<li>Scan all six PIA1 key columns and mask the PA7 comparator before applying a direct-page input override. Feed the override and the keyboard through one press-edge latch. Test both the override in XRoar and the emulated PIA keyboard matrix with the override disabled in MAME.</li>
+</ul>
+<p><a href="roadmap.html#verification">Verification gates</a> · <a href="index.html">Pengo wiki</a></p></main></body></html>

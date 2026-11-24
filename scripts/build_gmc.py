@@ -42,12 +42,12 @@ class Cartridge:
                                   size=len(data), sha256=sha256(data), **metadata))
 
 
-def assemble(name, source, phase2=False):
+def assemble(name, source, mode=1):
     binary = BUILD / f"pengo-{name}.bin"
     subprocess.run([
         "lwasm", "-9", "--format=raw", f"--output={binary}", "--symbols",
         f"--list={BUILD / f'pengo-{name}.lst'}", f"--map={BUILD / f'pengo-{name}.map'}",
-        *(["-D", "PHASE2=1"] if phase2 else []),
+        *(argument for phase in range(2, mode + 1) for argument in ("-D", f"PHASE{phase}=1")),
         "-I", str(BUILD), "-I", str(ROOT / "src"), str(ROOT / "src" / source),
     ], check=True, cwd=ROOT)
     return binary.read_bytes()
@@ -132,13 +132,13 @@ def verify_lzss(name, raw, packed):
         raise ValueError(f"{name}: invalid LZSS round-trip")
 
 
-def phase2():
+def phase_assets(mode):
     from build_phase2_assets import make_assets
 
-    BUILD.mkdir(exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
     rom_path = BUILD / "pengo.rom"
     manifest_path = BUILD / "pengo-gmc-manifest.json"
-    for path in (rom_path, manifest_path, BUILD / "phase2-verification.json"):
+    for path in (rom_path, manifest_path, BUILD / f"phase{mode}-verification.json"):
         path.unlink(missing_ok=True)
     pages, tables, asset_manifest = make_assets()
     if set(pages) != {0x35, 0x36, 0x37, 0x39, 0x3A, 0x3B, 0x3F}:
@@ -148,8 +148,10 @@ def phase2():
     for page, data in pages.items():
         checked_payload(f"physical page ${page:02X}", data, ASSETS_MAX)
         (BUILD / f"pengo-page-{page:02x}.bin").write_bytes(data)
+    if mode == 3:
+        tables = tables[:tables.index("fixture_grid")]
     (BUILD / "pengo-phase2-assets.inc").write_text("\n".join(tables) + "\n")
-    resident = checked_payload("resident", assemble("resident", "main.s", phase2=True), RESIDENT_MAX, b"\0\0")
+    resident = checked_payload("resident", assemble("resident", "main.s", mode), RESIDENT_MAX, b"\0\0")
     cart = Cartridge()
     for bank, signature in SIGNATURES.items():
         cart.put(f"bank-{bank}-signature", bank, SIGNATURE_OFFSET, signature)
@@ -175,7 +177,7 @@ def phase2():
                       f"        fdb $A000,${0xA000 + len(raw):04x}"))
         offsets[bank] = end
     (BUILD / "pengo-boot-streams.inc").write_text("\n".join(lines) + "\n")
-    bootstrap = checked_payload("bootstrap", assemble("bootstrap", "gmc_bootstrap.s", phase2=True), 0x0800, b"DK")
+    bootstrap = checked_payload("bootstrap", assemble("bootstrap", "gmc_bootstrap.s", mode), 0x0800, b"DK")
     cart.put("bootstrap", 0, 0, bootstrap)
     occupied = [sum(segment['size'] for segment in cart.segments if segment['bank'] == bank) for bank in range(4)]
     remaining = 4 * READABLE - sum(occupied)
@@ -186,7 +188,7 @@ def phase2():
         rom_readable_free_bytes=remaining, phase5_audio_reserve_bytes=3594,
         rom_free_after_audio_reserve=remaining - 3594,
         segments=sorted(cart.segments, key=lambda item: (item['bank'], item['start'])),
-        assets=asset_manifest,
+        assets=asset_manifest, game_phase=mode,
     )
     if remaining < 3594:
         raise ValueError("Phase 5 audio reservation does not fit in readable cartridge space")
@@ -199,13 +201,18 @@ def phase2():
 def main():
     global BUILD
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase1", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--phase1", action="store_true")
+    mode.add_argument("--phase2", action="store_true")
     args = parser.parse_args()
     if args.phase1:
         BUILD = BUILD / "phase1"
         phase1()
+    elif args.phase2:
+        BUILD = BUILD / "phase2"
+        phase_assets(2)
     else:
-        phase2()
+        phase_assets(3)
 
 
 if __name__ == "__main__":

@@ -12,12 +12,14 @@ from PIL import Image
 
 import build_coco_screens as layout
 import build_phase2_assets as assets
+import verify_phase1
 from build_gmc import BANK_BYTES, BUILD, ROOT, Cartridge, checked_payload, sha256, verify_lzss
 from gmc_lzss import compress, decompress
 from verify_coco_screens import grid, rgb
 from verify_phase1 import (alias_fixture, expected_map, pages, read_state, require, symbols,
                            trace_records, verify_mame, xroar)
 
+BUILD = BUILD / "phase2"
 ROM = BUILD / "pengo.rom"
 RECEIPT = BUILD / "phase2-verification.json"
 BOOT_OK = bytes.fromhex("a55ab202b3030006")
@@ -373,6 +375,8 @@ def run_regressions():
 
 
 def main():
+    verify_phase1.BUILD = BUILD
+    verify_phase1.ROM = ROM
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frames", type=int, default=12)
     parser.add_argument("--xroar", default="xroar")

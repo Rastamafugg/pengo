@@ -71,7 +71,7 @@
   <p>The retained <code>gmc_sound_data.inc</code> files contain eight-byte descriptors and labeled command streams. The descriptor's big-endian pointer at offset +4 refers to one stream. Per-stream hashes and lengths were checked against the cue manifest. IDs 6, 16 and 24 share one silent stream in the sizing pass. The read-only LadyBug <code>gmc_lzss.py</code> compressed each concatenation and exactly reconstructed its input. The packed variant combines a tone's two high period bits and four attenuation bits into one byte and preserves opcodes, waits and end markers. Every packed stream reconstructs its original bytecode. <a href="../assets/arcade/audio/gmc-runtime-cues.json">Cue manifest</a> · <a href="../assets/arcade/mechanics-reference.json">Split membership and evidence</a> · <a href="../assets/coco/screens/manifest.json">CoCo screen sizes</a></p>
 
   <h3 id="phase2-capacity">Phase 2 assembled budgets</h3>
-  <p>Measured from <code>build/pengo-gmc-manifest.json</code> and the resident assembler map. The four-bank GMC image is 65,536 bytes, with 15,872 loader-readable bytes per bank. Bank 0–3 use 483 / 5,675 / 9,250 / 8,656 bytes, leaving 15,389 / 10,197 / 6,622 / 7,216 bytes respectively. The 39,424 readable free bytes leave 35,830 after reserving 3,594 for the Phase 5 audio streams, not the audio engine or descriptors.</p>
+  <p>Measured from the Phase 2 fixture's <code>build/phase2/pengo-gmc-manifest.json</code> and resident assembler map. The four-bank GMC image is 65,536 bytes, with 15,872 loader-readable bytes per bank. Bank 0–3 use 483 / 5,675 / 9,250 / 8,656 bytes, leaving 15,389 / 10,197 / 6,622 / 7,216 bytes respectively. The 39,424 readable free bytes leave 35,830 after reserving 3,594 for the Phase 5 audio streams, not the audio engine or descriptors.</p>
   <table class="wiki-table">
     <thead><tr><th>Payload</th><th>ROM bytes</th><th>RAM bytes used / available</th></tr></thead>
     <tbody>
@@ -84,7 +84,20 @@
     <tr><td>A/B framebuffers</td><td>None; rendered at boot</td><td>36,000 frame bytes plus 16 verified guard bytes per 40,960-byte allocation</td></tr>
     </tbody>
   </table>
-  <p>The resident map also defines 52 bytes of Phase 2 direct-page state at <code>$0040–$0073</code>, a 195-byte block grid at <code>$0100</code>, 196 bytes of HUD state at <code>$0200</code> and 24 bytes of actor records at <code>$0390</code>. The earlier audio and dense graphics measurements above are separate from these Phase 2 allocations.</p>
+  <p>The resident map also defines 52 bytes of Phase 2 direct-page state at <code>$0040–$0073</code>, a 195-byte block grid at <code>$0100</code>, 196 two-byte HUD records at <code>$0200</code> and 24 bytes of actor records at <code>$0390</code>. The earlier audio and dense graphics measurements above are separate from these Phase 2 allocations.</p>
+
+  <h3 id="phase3-capacity">Phase 3 assembled budgets</h3>
+  <p>The playable ROM's <code>build/pengo-gmc-manifest.json</code> reports a 5,069-byte resident, leaving 3,123 of 8,192 bytes in <code>PAR6</code>. Bank 0–3 use 483 / 7,789 / 9,250 / 8,656 readable bytes, leaving 15,389 / 8,083 / 6,622 / 7,216. The 37,310 readable free bytes leave 33,716 after the reserved 3,594 compressed audio stream bytes. The Phase 2 asset pages and 3,160 bytes of A/B state in page <code>$34</code> retain the same allocations.</p>
+  <table class="wiki-table">
+    <thead><tr><th>New Phase 3 RAM range</th><th>Use</th></tr></thead>
+    <tbody>
+    <tr><td><code>$0074–$00AB</code> (56 bytes)</td><td>Maze seed and scratch, input latches, Pengo/slide and effect state, packed binary-coded decimal scores and HUD counts.</td></tr>
+    <tr><td><code>$01D0–$01D9</code> (10 bytes)</td><td>Coarse maze availability mask including sentinels.</td></tr>
+    <tr><td><code>$0400–$053F</code> (320 bytes)</td><td>Ten opaque four-bit HUD numeral tiles expanded from the shared text masks at boot.</td></tr>
+    <tr><td><code>$0540–$063F</code> (256 bytes)</td><td>Odd-alignment ice and diamond projection tiles packed in the save-under nibble format.</td></tr>
+    </tbody>
+  </table>
+  <p>Phase 3 uses three of the six reserved actor slots (slide, Pengo and score popup). Keep the actor decode scratch and stack reservations unchanged. Phase 4 can read <code>WALL_TICKS</code> (nonzero while active) and <code>WALL_SIDE</code> (left, right, top, bottom = 0, 1, 2, 3), and consume the latched <code>BONUS_STUN</code> request after a three-diamond award.</p>
 
   <h2 id="guards">Fail-closed build and runtime gates</h2>
   <ul>

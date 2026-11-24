@@ -108,6 +108,7 @@ cold_next_tile
         bra cold_next_token
 cold_done
         lbsr clear_black_row
+init_owner
         lbsr state_scope
         ldu #OWNER_A
         tst FB_BACK_ID
@@ -470,6 +471,10 @@ damage_grid_cell
         abx
         clr ,x
         lbsr core_scope
+        ifdef PHASE3
+        lda DAMAGE_ITEM
+        lbsr project_game_cell
+        else
         ldx #GRID
         ldb DAMAGE_ITEM
         abx
@@ -479,11 +484,15 @@ damage_grid_cell
         lbsr grid_cell_address
         puls a
         lbsr draw_block_at_x
+        endc
         lbsr state_scope
         ldu OWNER
         dec DAMAGE_COUNT
         bne damage_grid_cell
 damage_hud_start
+        ifdef PHASE3
+        lbsr project_hud_damage
+        else
         leax DIRTY_HUD,u
         stx DAMAGE_CURSOR
         lda HUD_COUNT,u
@@ -521,6 +530,7 @@ damage_hud_col
         ldu OWNER
         dec DAMAGE_COUNT
         bne damage_hud_tile
+        endc
 damage_wall_start
         clr DAMAGE_ITEM
 damage_wall_side
@@ -542,6 +552,9 @@ damage_next_wall
         rts
 
 project_wall
+        ifdef PHASE3
+        lbra project_wall_rows
+        else
         ldx #WALL_STATE
         ldb a,x
         pshs b
@@ -586,6 +599,7 @@ wall_next
         dec WALL_COUNT
         bne wall_segment
         rts
+        endc
 
 wall_rows_4bytes
         sta ROW_COUNT
@@ -606,7 +620,18 @@ wall_vertical_sources
 wall_horizontal_sources
         fdb WALL_HORIZONTAL,WALL_HORIZONTAL_SHAKEN,WALL_HORIZONTAL_SHAKEN_REVERSE
 
+        ifdef PHASE3
+RENDER_SLOTS equ (SLOT_POPUP-ACTORS)/ACTOR_BYTES+1
+        else
+RENDER_SLOTS equ SLOTS
+        endc
+
 frame_render
+        ifdef PHASE3
+        lbsr frame_compose
+        lbra frame_publish
+frame_compose
+        endc
         lbsr state_scope
         ldu #OWNER_A
         tst FB_BACK_ID
@@ -614,11 +639,11 @@ frame_render
         ldu #OWNER_B
 frame_owner
         stu OWNER
-        leax OLD_ACTORS+(SLOTS-1)*ACTOR_BYTES,u
+        leax OLD_ACTORS+(RENDER_SLOTS-1)*ACTOR_BYTES,u
         stx SAVE_CURSOR
-        leax UNDERLAYS+(SLOTS-1)*128,u
+        leax UNDERLAYS+(RENDER_SLOTS-1)*128,u
         stx UNDER_CURSOR
-        lda #SLOTS
+        lda #RENDER_SLOTS
         sta ACTOR_COUNT
 frame_restore
         ldu SAVE_CURSOR
@@ -650,7 +675,7 @@ frame_capture_start
         stx SAVE_CURSOR
         leax UNDERLAYS,x
         stx UNDER_CURSOR
-        lda #SLOTS
+        lda #RENDER_SLOTS
         sta ACTOR_COUNT
 frame_capture
         ldu ACTOR_CURSOR
@@ -684,7 +709,7 @@ frame_draw_start
         lbsr core_scope
         ldx #ACTORS
         stx ACTOR_CURSOR
-        lda #SLOTS
+        lda #RENDER_SLOTS
         sta ACTOR_COUNT
 frame_draw
         ldu ACTOR_CURSOR
@@ -702,6 +727,14 @@ frame_draw_even
         bra frame_next_actor
 frame_draw_block
         ldx 2,u
+        ifdef PHASE3
+        bita #KIND_ODD
+        beq frame_draw_block_even
+        tfr b,a
+        lbsr draw_block_odd_at_x
+        bra frame_next_actor
+frame_draw_block_even
+        endc
         tfr b,a
         lbsr draw_block_at_x
 frame_next_actor
@@ -710,9 +743,360 @@ frame_next_actor
         stx ACTOR_CURSOR
         dec ACTOR_COUNT
         bne frame_draw
+        ifdef PHASE3
+        rts
+        endc
 frame_publish
         orcc #$50
         inc FB_RENDER_PENDING
         andcc #$EF
 frame_render_end
         rts
+
+        ifdef PHASE3
+project_game_cell
+        tfr a,b
+        ldx #GRID
+        abx
+        ldb ,x
+        cmpb #BLOCK_EGG_FLASH
+        bne project_game_diamond
+        ldb #BLOCK_ICE
+project_game_diamond
+        cmpb #BLOCK_DIAMOND
+        bne project_game_block
+        pshs a
+        lda BONUS_TICKS
+        bita #8
+        puls a
+        beq project_game_block
+        ldb #BLOCK_DIAMOND_FLASH
+project_game_block
+        pshs b
+        lbsr grid_cell_address
+        puls a
+        lbra draw_block_at_x
+
+draw_block_odd_at_x
+        tfr x,y
+        ldx #ODD_ICE_TILE
+        cmpa #BLOCK_ICE
+        beq draw_odd_cached
+        ldx #ODD_DIAMOND_TILE
+draw_odd_cached
+        lbra restore_odd_box
+
+cache_odd_block
+        lbsr block_pointer
+        lda #16
+        sta ROW_COUNT
+cache_odd_row
+        lda ,u
+        lsra
+        lsra
+        lsra
+        lsra
+        ldb 7,u
+        lslb
+        lslb
+        lslb
+        lslb
+        pshs b
+        ora ,s+
+        sta ,y+
+        lda ,u+
+        ldx #7
+cache_odd_pairs
+        ldb ,u+
+        lsrb
+        lsrb
+        lsrb
+        lsrb
+        lsla
+        lsla
+        lsla
+        lsla
+        pshs b
+        ora ,s+
+        sta ,y+
+        lda -1,u
+        leax -1,x
+        bne cache_odd_pairs
+        dec ROW_COUNT
+        bne cache_odd_row
+        rts
+
+cache_hud_numerals
+        ldu #TEXT_MASKS+GLYPH_0*8
+        ldx #glyph_quartets
+        ldy #HUD_NUMERAL_TILES
+cache_numeral_row
+        ldb ,u+
+        stb GLYPH_BITS
+        lsrb
+        lsrb
+        lsrb
+        andb #$1E
+        ldd b,x
+        anda #$33
+        andb #$33
+        std ,y++
+        ldb GLYPH_BITS
+        andb #15
+        lslb
+        ldd b,x
+        anda #$33
+        andb #$33
+        std ,y++
+        cmpy #HUD_NUMERAL_TILES+320
+        blo cache_numeral_row
+        rts
+
+wall_write_4 macro
+        std \1,y
+        stx \1+2,y
+        endm
+
+project_hud_damage
+        tst HUD_COUNT,u
+        beq project_hud_done
+        clr HUD_COUNT,u
+        ldx #hud_numeral_positions
+project_hud_next
+        ldb ,x+
+        cmpb #$FF
+        beq project_hud_done
+        ldy ,x++
+        stx DAMAGE_CURSOR
+        leax HUD_MARKS,u
+        abx
+        tst ,x
+        beq project_hud_advance
+        clr ,x
+        bsr project_hud_numeral
+        ldu OWNER
+project_hud_advance
+        ldx DAMAGE_CURSOR
+        bra project_hud_next
+project_hud_done
+        rts
+
+project_hud_numeral
+        ldx #HUD
+        abx
+        abx
+        lda ,x
+        ldb #32
+        mul
+        addd #HUD_NUMERAL_TILES
+        tfr d,u
+        pulu d,x
+        wall_write_4 0
+        pulu d,x
+        wall_write_4 160
+        pulu d,x
+        wall_write_4 320
+        pulu d,x
+        wall_write_4 480
+        pulu d,x
+        wall_write_4 640
+        pulu d,x
+        wall_write_4 800
+        pulu d,x
+        wall_write_4 960
+        pulu d,x
+        wall_write_4 1120
+        rts
+
+hud_numeral_pos macro
+        fcb \1*7+\2
+        fdb FB_BASE+132+\1*1280+\2*4
+        endm
+
+hud_numeral_positions
+        hud_numeral_pos 3,0
+        hud_numeral_pos 3,1
+        hud_numeral_pos 3,2
+        hud_numeral_pos 3,3
+        hud_numeral_pos 3,4
+        hud_numeral_pos 3,5
+        hud_numeral_pos 7,0
+        hud_numeral_pos 7,1
+        hud_numeral_pos 7,2
+        hud_numeral_pos 7,3
+        hud_numeral_pos 7,4
+        hud_numeral_pos 7,5
+        hud_numeral_pos 16,0
+        hud_numeral_pos 21,0
+        fcb $FF
+
+project_wall_rows
+        ldx #WALL_STATE
+        ldb a,x
+        lslb
+        lsla
+        ldx #wall_origins
+        ldy a,x
+        cmpa #4
+        bhs project_wall_horizontal
+        ldx #wall_vertical_sources
+        ldu b,x
+        lda #16
+        sta ROW_COUNT
+project_wall_v_row
+        pulu d,x
+        wall_write_4 0
+        wall_write_4 2560
+        wall_write_4 5120
+        wall_write_4 7680
+        wall_write_4 10240
+        wall_write_4 12800
+        wall_write_4 15360
+        wall_write_4 17920
+        wall_write_4 20480
+        wall_write_4 23040
+        wall_write_4 25600
+        wall_write_4 28160
+        wall_write_4 30720
+        leay 160,y
+        dec ROW_COUNT
+        bne project_wall_v_row
+        rts
+
+project_wall_horizontal
+        ldx #wall_horizontal_sources
+        ldu b,x
+        lda #8
+        sta ROW_COUNT
+project_wall_h_row
+        pulu d,x
+        wall_write_4 0
+        wall_write_4 8
+        wall_write_4 16
+        wall_write_4 24
+        wall_write_4 32
+        wall_write_4 40
+        wall_write_4 48
+        wall_write_4 56
+        wall_write_4 64
+        wall_write_4 72
+        wall_write_4 80
+        wall_write_4 88
+        wall_write_4 96
+        wall_write_4 104
+        wall_write_4 112
+        pulu d,x
+        wall_write_4 4
+        wall_write_4 12
+        wall_write_4 20
+        wall_write_4 28
+        wall_write_4 36
+        wall_write_4 44
+        wall_write_4 52
+        wall_write_4 60
+        wall_write_4 68
+        wall_write_4 76
+        wall_write_4 84
+        wall_write_4 92
+        wall_write_4 100
+        wall_write_4 108
+        wall_write_4 116
+        leay 160,y
+        dec ROW_COUNT
+        lbne project_wall_h_row
+        rts
+
+hydrate_game
+        lbsr cache_hud_numerals
+        lda #BLOCK_ICE
+        ldy #ODD_ICE_TILE
+        lbsr cache_odd_block
+        lda #BLOCK_DIAMOND
+        ldy #ODD_DIAMOND_TILE
+        lbsr cache_odd_block
+        clra
+        lbsr stage_gameplay_palette
+        lda #FB_A_PAGE
+        lbsr map_back
+        lbsr hydrate_back
+        lda #$A0
+        lbsr seed_guard
+        inc FB_BACK_ID
+        lda #FB_B_PAGE
+        lbsr map_back
+        bsr hydrate_back
+        lda #$B0
+        lbra seed_guard
+
+hydrate_back
+        lbsr init_owner
+        ldx #FB_BASE
+        ldd #0
+hydrate_clear
+        std ,x++
+        std ,x++
+        std ,x++
+        std ,x++
+        cmpx #FB_GUARD
+        blo hydrate_clear
+        clr INIT_CELL
+hydrate_grid
+        lda INIT_CELL
+        lbsr project_game_cell
+        inc INIT_CELL
+        lda INIT_CELL
+        cmpa #GRID_SIZE
+        blo hydrate_grid
+        clr INIT_CELL
+hydrate_wall
+        lda INIT_CELL
+        lbsr project_wall
+        inc INIT_CELL
+        lda INIT_CELL
+        cmpa #4
+        blo hydrate_wall
+        clr INIT_CELL
+hydrate_corner
+        lda INIT_CELL
+        lsla
+        ldx #wall_corners
+        ldy a,x
+        ldx #WALL_CORNER
+        lda #8
+        lbsr wall_rows_4bytes
+        inc INIT_CELL
+        lda INIT_CELL
+        cmpa #4
+        blo hydrate_corner
+        clr INIT_CELL
+hydrate_hud
+        ldb INIT_CELL
+        clra
+        lslb
+        rola
+        ldx #HUD
+        ldu d,x
+        tfr u,d
+        cmpa #GLYPH_SPACE
+        beq hydrate_hud_next
+        lda INIT_CELL
+        clrb
+hydrate_hud_row
+        cmpa #7
+        blo hydrate_hud_glyph
+        suba #7
+        incb
+        bra hydrate_hud_row
+hydrate_hud_glyph
+        adda #33
+        lbsr draw_text_glyph
+hydrate_hud_next
+        inc INIT_CELL
+        lda INIT_CELL
+        cmpa #HUD_SIZE
+        blo hydrate_hud
+        lbra frame_compose
+
+wall_corners
+        fdb FB_BASE+4,FB_BASE+128,FB_BASE+34564,FB_BASE+34688
+        endc
