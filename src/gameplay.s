@@ -2,7 +2,11 @@ init_game
         ldx #PHASE2_STATE_START
 game_clear_dp
         clr ,x+
+        ifdef PHASE4
+        cmpx #PHASE4_STATE_END
+        else
         cmpx #PHASE3_STATE_END
+        endc
         blo game_clear_dp
         ldx #ACTORS
 game_clear_actors
@@ -12,6 +16,9 @@ game_clear_actors
         ldd #MAZE_DEFAULT_SEED
         std MAZE_SEED
 phase3_seed_ready
+        ifdef PHASE4
+        lbsr round_new_game
+        else
         lbsr maze_generate
 phase3_maze_ready
         lda #DIR_DOWN
@@ -21,11 +28,23 @@ phase3_maze_ready
         lda #3
         sta LIVES
         lbsr hud_init
+        endc
         lbsr game_actors
         lbra hydrate_game
 
 game_step
         lbsr input_scan
+        ifdef PHASE4
+        clr AUDIO_PENDING_MUSIC
+        clr AUDIO_PENDING_SFX_A
+        clr AUDIO_PENDING_SFX_B
+        tst POPUP_DELAY
+        beq game_popup_ready
+        dec POPUP_DELAY
+game_popup_ready
+        tst ROUND_MODE
+        lbne round_step
+        endc
         tst PLAYER_PUSH
         beq game_step_effects
         dec PLAYER_PUSH
@@ -39,6 +58,10 @@ game_step_break
         lbsr bonus_update
         bsr player_step
         lbsr slide_update
+        ifdef PHASE4
+        lbsr round_active_step
+game_present
+        endc
         lbsr hud_update_counts
         lbra game_actors
 
@@ -211,6 +234,10 @@ push_object
         bne push_done
         lda PUSH_KIND
         sta SLIDE_KIND
+        ifdef PHASE4
+        ldb #SFX_A_SLIDE
+        stb AUDIO_PENDING_SFX_A
+        endc
         cmpa #BLOCK_DIAMOND
         bne push_slide_position
         lbsr bonus_cancel
@@ -231,6 +258,15 @@ push_backed
         tst BREAK_TICKS
         bne push_done
         sta BREAK_KIND
+        ifdef PHASE4
+        ldb #SFX_A_BREAK
+        stb AUDIO_PENDING_SFX_A
+        cmpa #BLOCK_EGG_FLASH
+        bne push_break_cue_done
+        ldb #SFX_B_EGG_BREAK
+        stb AUDIO_PENDING_SFX_B
+push_break_cue_done
+        endc
         ldb PUSH_CELL
         stb BREAK_CELL
         lda #24
@@ -270,7 +306,11 @@ slide_pixel
         bcs slide_land
 slide_take_step
         tst SLIDE_STEPS
+        ifdef PHASE4
+        lbeq bee_sweep
+        else
         beq slide_done
+        endc
         lda SLIDE_DIR
         lsla
         ldx #game_vectors
@@ -282,6 +322,13 @@ slide_take_step
         dec SLIDE_STEPS
         bra slide_pixel
 slide_land
+        ifdef PHASE4
+        pshs d
+        lbsr bee_sweep
+        puls d
+        lda #SFX_A_LAND
+        sta AUDIO_PENDING_SFX_A
+        endc
         ldd GAME_X
         exg a,b
         lbsr maze_cell_index
@@ -290,6 +337,11 @@ slide_land
         pshs a
         lbsr game_set_cell
         puls a
+        ifdef PHASE4
+        pshs a
+        lbsr bee_crush
+        puls a
+        endc
         cmpa #BLOCK_DIAMOND
         lbeq bonus_check
 slide_done
@@ -328,12 +380,19 @@ break_update
         lbra score_add
 break_egg_score
         dec RESERVE_EGGS
+        ifdef PHASE4
+        dec BEES_ALIVE
+        endc
         lda BREAK_CELL
         sta POPUP_CELL
         lda #SPRITE_SCORE_500
         sta POPUP_SPRITE
         lda #45
         sta POPUP_TICKS
+        ifdef PHASE4
+        lda #2
+        sta POPUP_DELAY
+        endc
         ldx #points_egg
         lbra score_add
 break_done
@@ -347,6 +406,10 @@ break_frames
 wall_start
         tst WALL_TICKS
         bne wall_done
+        ifdef PHASE4
+        lda #SFX_A_WALL
+        sta AUDIO_PENDING_SFX_A
+        endc
         lda #24
         sta WALL_TICKS
         lda #8
@@ -408,7 +471,7 @@ bonus_check_line
         cmpa #1
         beq bonus_horizontal
         cmpa #15
-        bne bonus_done
+        lbne bonus_done
         lda BONUS_CELLS
 bonus_vertical_column
         cmpa #15
@@ -450,6 +513,10 @@ bonus_award
         lda #48
         sta POPUP_TICKS
         sta BONUS_TICKS
+        ifdef PHASE4
+        lda #2
+        sta POPUP_DELAY
+        endc
         lda #1
         sta BONUS_STUN
         sta BONUS_PAID
@@ -504,6 +571,16 @@ score_add
         sta SCORE_1P+1
         sta SCORE_1P+2
 score_compare
+        ifdef PHASE4
+        tst EXTRA_LIFE
+        bne score_high_compare
+        lda SCORE_1P
+        cmpa #3
+        blo score_high_compare
+        inc EXTRA_LIFE
+        inc LIVES
+score_high_compare
+        endc
         lbsr state_scope
         ldd SCORE_1P
         cmpd SCORE_HI
@@ -518,13 +595,45 @@ score_new_high
         lda SCORE_1P+2
         sta SCORE_HI+2
         ldy #SCORE_HI
+        ifdef PHASE4
+        ldx #HUD+7*14
+        bsr hud_score_fast
+        else
         ldb #7*7
         bsr hud_score
+        endc
 score_render
         ldy #SCORE_1P
+        ifdef PHASE4
+        ldx #HUD+3*14
+        bsr hud_score_fast
+        lda #1
+        sta OWNER_A+SCORE_DIRTY
+        sta OWNER_B+SCORE_DIRTY
+        else
         ldb #3*7
         bsr hud_score
+        endc
         lbra core_scope
+
+        ifdef PHASE4
+hud_score_fast_pair macro
+        lda ,y+
+        tfr a,b
+        lsra
+        lsra
+        lsra
+        lsra
+        andb #15
+        sta \1,x
+        stb \1+2,x
+        endm
+hud_score_fast
+        hud_score_fast_pair 0
+        hud_score_fast_pair 4
+        hud_score_fast_pair 8
+        rts
+        endc
 
 points_ice
         fcb $00,$00,$30
@@ -565,6 +674,9 @@ hud_init_done
         rts
 
 hud_update_counts
+        ifdef PHASE4
+        lbra round_hud
+        else
         lbsr state_scope
         lda LIVES
         adda #GLYPH_0
@@ -575,7 +687,9 @@ hud_update_counts
         ldb #21*7
         bsr hud_cell
         lbra core_scope
+        endc
 
+        ifndef PHASE4
 hud_score
         lda #3
         pshs a
@@ -599,6 +713,7 @@ hud_score_digit
         bsr hud_cell
         incb
         rts
+        endc
 
 hud_cell
         ldx #HUD
@@ -607,6 +722,16 @@ hud_cell
         cmpa ,x
         beq hud_cell_done
         sta ,x
+        ifdef PHASE4
+        pshs b
+        stb DAMAGE_ITEM
+        ldu #OWNER_A
+        bsr hud_queue_owner
+        ldb DAMAGE_ITEM
+        ldu #OWNER_B
+        bsr hud_queue_owner
+        puls b,pc
+        else
         lda #1
         ldx #OWNER_A+HUD_MARKS
         abx
@@ -616,16 +741,35 @@ hud_cell
         sta ,x
         sta OWNER_A+HUD_COUNT
         sta OWNER_B+HUD_COUNT
+        endc
 hud_cell_done
         rts
+
+        ifdef PHASE4
+hud_queue_owner
+        leax HUD_MARKS,u
+        abx
+        tst ,x
+        bne hud_cell_done
+        inc ,x
+        ldb HUD_COUNT,u
+        leax DIRTY_HUD,u
+        abx
+        lda DAMAGE_ITEM
+        sta ,x
+        inc HUD_COUNT,u
+        rts
+        endc
 
 hud_labels
         fcb 2*7,GLYPH_1,6,GLYPH_P,6,$FF
         fcb 3*7,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,$FF
         fcb 6*7,GLYPH_H,6,GLYPH_I,6,$FF
         fcb 7*7,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,$FF
+        ifndef PHASE4
         fcb 10*7,GLYPH_2,6,GLYPH_P,6,$FF
         fcb 11*7,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,$FF
+        endc
         fcb 14*7,GLYPH_L,6,GLYPH_I,6,GLYPH_V,6,GLYPH_E,6,GLYPH_S,6,$FF
         fcb 16*7,GLYPH_3,3,$FF
         fcb 20*7,GLYPH_B,6,GLYPH_E,6,GLYPH_E,6,GLYPH_S,6,$FF
@@ -634,6 +778,11 @@ hud_labels
         fcb $FF
 
 game_actors
+        ifdef PHASE4
+        lda #1
+        sta STRIP_SAFE
+        lbsr bee_actors
+        endc
         ldu #SLOT_SLIDE
         clr ,u
         ldb SLIDE_KIND
@@ -648,6 +797,29 @@ game_slide_art
         bsr game_actor_position
 game_player_actor
         ldu #SLOT_PLAYER
+        ifdef PHASE4
+        clr ,u
+        lda ROUND_MODE
+        cmpa #ROUND_OVER
+        beq game_popup_actor
+        cmpa #ROUND_REFRESH
+        beq game_popup_actor
+        cmpa #ROUND_GENERATE
+        beq game_popup_actor
+        cmpa #ROUND_CLEAR
+        bne game_player_death_check
+        lda #SPRITE_PENGO_CELEBRATE_0
+        ldb ROUND_DELAY
+        bra game_player_art
+game_player_death_check
+        cmpa #ROUND_DEATH
+        bne game_player_alive
+        lda #SPRITE_PENGO_DEATH_0
+        ldb ROUND_DELAY
+        lsrb
+        bra game_player_art
+game_player_alive
+        endc
         lda PLAYER_DIR
         lsla
         ldb PLAYER_PUSH
@@ -667,20 +839,33 @@ game_player_frame
         std ,u
         ldd PLAYER_X
         bsr game_actor_position
+game_popup_actor
         ldu #SLOT_POPUP
         clr ,u
+        ifdef PHASE4
+        tst POPUP_DELAY
+        bne game_actors_done
+        endc
         tst POPUP_TICKS
         beq game_actors_done
         lda #KIND_SPARSE
         ldb POPUP_SPRITE
         std ,u
         lda POPUP_CELL
+        ifdef PHASE4
+        lbsr bee_cell_pixels
+        bsr game_actor_position
+        else
         lbsr grid_cell_address
         stx 2,u
+        endc
 game_actors_done
         rts
 
 game_actor_position
+        ifdef PHASE4
+        bsr game_actor_classify
+        endc
         lsra
         bcc game_actor_even
         pshs a
@@ -698,3 +883,92 @@ game_actor_even
         abx
         stx 2,u
         rts
+
+        ifdef PHASE4
+game_actor_classify
+        pshs d,y
+        stu CLASSIFY_SLOT
+        tfr u,d
+        subd #ACTORS
+        lsrb
+        ldx #ACTOR_POSITIONS
+        abx
+        ldd ,s
+        std ,x
+        lsra
+        lsra
+        lsra
+        lsra
+        pshs a
+        andb #$F0
+        lsrb
+        lsrb
+        lsrb
+        ldx #actor_grid_rows
+        ldx b,x
+        puls b
+        abx
+        tst ,x
+        bne game_actor_solid
+        lda ,s
+        bita #15
+        beq game_actor_flags_y
+        tst 1,x
+        bne game_actor_solid
+game_actor_flags_y
+        ldb 1,s
+        bitb #15
+        beq game_actor_clear
+        tst 15,x
+        bne game_actor_solid
+        bita #15
+        beq game_actor_clear
+        tst 16,x
+        bne game_actor_solid
+game_actor_clear
+        lda ,u
+        ora #KIND_CLEAR
+        sta ,u
+        bmi game_actor_check_cover
+        ldb 1,u
+        cmpb #SPRITE_PENGO_PUSH_UP_0
+        blo game_actor_check_cover
+        cmpb #SPRITE_BEE_WALK_UP_0
+        blo game_actor_flags_done
+        cmpb #SPRITE_BEE_DIG_UP_0
+        bhs game_actor_flags_done
+game_actor_check_cover
+        ldx #ACTORS
+        ldy #ACTOR_POSITIONS
+game_actor_previous
+        cmpx CLASSIFY_SLOT
+        beq game_actor_uncovered
+        tst ,x
+        beq game_actor_previous_next
+        ldb 1,y
+        subb 1,s
+        addb #15
+        cmpb #31
+        bhs game_actor_previous_next
+        lda ,y
+        suba ,s
+        adda #16
+        cmpa #33
+        blo game_actor_flags_done
+game_actor_previous_next
+        leax ACTOR_BYTES,x
+        leay 2,y
+        bra game_actor_previous
+game_actor_uncovered
+        lda ,u
+        ora #KIND_FAST
+        sta ,u
+        bra game_actor_flags_done
+game_actor_solid
+        clr STRIP_SAFE
+game_actor_flags_done
+        puls d,y,pc
+actor_grid_rows
+        fdb GRID,GRID+15,GRID+30,GRID+45,GRID+60,GRID+75,GRID+90
+        fdb GRID+105,GRID+120,GRID+135,GRID+150,GRID+165,GRID+180
+        endc

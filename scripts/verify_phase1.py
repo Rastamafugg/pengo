@@ -370,7 +370,7 @@ def verify_xroar_alias(binary, path, boot, run):
 
 
 def verify_mame(binary, rompath, alias, boot_symbols, run, rom, phase=1):
-    boot_expected = BOOT_OK if phase == 1 else BOOT_OK[:-1] + b"\x06"
+    boot_expected = BOOT_OK[:-1] + bytes((8 if phase == 4 else 5 if phase == 1 else 6,))
     offsets = {key: run[key] for key in STATE_WORDS + STATE_BYTES}
     fields = ", ".join(f"space:read_{'u16' if key in STATE_WORDS else 'u8'}({value})"
                        for key, value in offsets.items())
@@ -422,13 +422,16 @@ end, 'phase1')
         if name == "canonical":
             require(boot == boot_expected.hex() and prefix == rom[BANK_BYTES:BANK_BYTES + 16].hex(),
                     "MAME $FF40: bank proofs or live resident identity failed")
-            require(run[f'phase{phase}_loop'] <= int(pc, 16) < (run['map_back'] if phase == 1 else 0xE000)
+            program_counter = int(pc, 16)
+            in_low_module = (phase == 4 and run['low_module_start'] <= program_counter < run['low_module_end'])
+            require((in_low_module or run[f'phase{phase}_loop'] <= program_counter
+                     < (run['map_back'] if phase == 1 else 0xE000))
                     and state['RUNTIME_READY'] == 0xA5 and state['FB_COMMIT_SEQ'] >= 8
                     and not any(state[key] for key in ('RUNTIME_ERROR', 'SCOPE_FAULTS', 'FB_MISSED_COMMITS')),
                     f"MAME $FF40 did not reach the running resident: {state}, PC={pc}")
         else:
             halt = boot_symbols['LOADER_RAM'] + boot_symbols['boot_halt'] - boot_symbols['loader_start']
-            require(boot.startswith("0000") and boot[12:16] == "0200" and halt <= int(pc, 16) < halt + 2,
+            require(boot.startswith("0000") and boot[12:16] == "0200" and halt <= int(pc, 16) <= halt + 2,
                     f"MAME $FF44 did not fail cleanly at bank 2 signature: {boot}, PC={pc}")
         results[name] = dict(port="FF40" if name == "canonical" else "FF44", boot_proof=boot,
                              live_prefix=prefix, pc=pc, boot_error=int(boot[12:14], 16),

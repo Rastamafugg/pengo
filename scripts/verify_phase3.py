@@ -10,7 +10,8 @@ import subprocess
 import tempfile
 
 from build_gmc import BUILD, ROOT, sha256
-from verify_phase1 import (ROM, alias_fixture, expected_map, pages, read_state, require,
+import verify_phase1
+from verify_phase1 import (alias_fixture, expected_map, pages, read_state, require,
                            symbols, trace_records, verify_mame, xroar)
 from verify_phase2 import BOOT_OK, ACTIVE_CPU_LIMIT, read_sources, rom_payloads, unpack
 
@@ -21,6 +22,8 @@ UP, DOWN, LEFT, RIGHT = range(4)
 PUSH = 16
 VECTORS = ((0, -1), (0, 1), (-1, 0), (1, 0))
 SEEDS = (0x1235, 0x2BCD, 0xA7F1, 0x0001)
+BUILD = BUILD / "phase3"
+ROM = BUILD / "pengo.rom"
 RECEIPT = BUILD / "phase3-verification.json"
 
 
@@ -832,6 +835,8 @@ def gameplay(binary, art, payloads):
 
 
 def main():
+    verify_phase1.BUILD = BUILD
+    verify_phase1.ROM = ROM
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--xroar", default="xroar")
     parser.add_argument("--mame", default="mame")
@@ -879,7 +884,7 @@ def main():
         for phase in (1, 2):
             subprocess.run(["bash", "scripts/build.sh", f"verify-phase{phase}", "--xroar", args.xroar,
                             "--mame", args.mame, "--mame-rompath", str(rompath)], check=True, cwd=ROOT)
-        phase2 = json.loads((BUILD / "phase2/phase2-verification.json").read_text())
+        phase2 = json.loads((BUILD.parent / "phase2/phase2-verification.json").read_text())
         result["regressions"] = dict(verify_phase1="pass", verify_phase2="pass", **phase2["regressions"])
         result["status"] = "pass"
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:

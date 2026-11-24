@@ -3,6 +3,7 @@
 
 RESIDENT_STAGE  equ $21
 ASSETS_STAGE    equ $22
+OVERLAY_STAGE   equ $23
 
         org $C000
         fcc "DK"
@@ -95,6 +96,12 @@ boot_select_resident
         endc
         lbsr copy_words
 
+        ifdef PHASE4
+        ldx #LOW_MODULE_ROM
+        ldy #LOW_MODULE_RAM
+        ldu #LOW_MODULE_BYTES
+        lbsr copy_words
+        endc
         ifndef PHASE2
         lda #FB_A_PAGE
         sta GIME_PAR+1
@@ -114,6 +121,12 @@ boot_select_stream
         sta GMC_BANK
         ifdef PHASE2
         lda ,x+
+        ifdef PHASE4
+        cmpa #$3C
+        blo boot_stream_page_ok
+        suba #$19
+boot_stream_page_ok
+        endc
         sta GIME_PAR+5
         endc
         ldd 2,x
@@ -152,6 +165,24 @@ boot_allram
         ldu #$1E00
         endc
         bsr copy_words
+        ifdef PHASE4
+        lda #OVERLAY_STAGE
+        sta GIME_PAR+4
+        lda #$3C
+        sta GIME_PAR+5
+        ldx #$8000
+        ldy #$A000
+        ldu #$1E00
+        bsr copy_words
+        lda #OVERLAY_STAGE+1
+        sta GIME_PAR+4
+        lda #$3D
+        sta GIME_PAR+5
+        ldx #$8000
+        ldy #$A000
+        ldu #$1E00
+        bsr copy_words
+        endc
         lda #FB_A_PAGE+3
         sta GIME_PAR+4
         inca

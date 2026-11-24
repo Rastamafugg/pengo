@@ -15,6 +15,20 @@ input_next_key
         leax 1,x
         cmpx #key_matrix_end
         blo input_column
+        ifdef PHASE4
+        lda ROUND_MODE
+        cmpa #ROUND_OVER
+        bne input_columns_done
+        lda #$FE
+        sta PIA_COLUMNS
+        lda PIA_ROWS
+        bita #$40
+        bne input_columns_done
+        lda INPUT_PHYSICAL
+        ora #KEY_PUSH
+        sta INPUT_PHYSICAL
+input_columns_done
+        endc
         lda #$FF
         sta PIA_COLUMNS
         lda INPUT_OVERRIDE

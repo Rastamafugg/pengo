@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 
 from gmc_lzss import compress, decompress
@@ -133,25 +134,54 @@ def verify_lzss(name, raw, packed):
 
 
 def phase_assets(mode):
-    from build_phase2_assets import make_assets
+    from build_phase2_assets import bee_overlay_code, make_assets, packed_walkers, pengo_overlay_code
 
     BUILD.mkdir(parents=True, exist_ok=True)
     rom_path = BUILD / "pengo.rom"
     manifest_path = BUILD / "pengo-gmc-manifest.json"
     for path in (rom_path, manifest_path, BUILD / f"phase{mode}-verification.json"):
         path.unlink(missing_ok=True)
-    pages, tables, asset_manifest = make_assets()
-    if set(pages) != {0x35, 0x36, 0x37, 0x39, 0x3A, 0x3B, 0x3F}:
+    pages, tables, asset_manifest = make_assets(fast_walkers=mode == 4)
+    expected_pages = {0x35, 0x36, 0x37, 0x39, 0x3A, 0x3B, 0x3F}
+    if mode == 4:
+        (BUILD / "pengo-opaque-walks.bin").write_bytes(packed_walkers("pengo_walk_"))
+        for page, name, generator in ((0x3C, "bee-overlay", bee_overlay_code),
+                                      (0x3D, "pengo-overlay", pengo_overlay_code)):
+            source = BUILD / f"pengo-{name}.s"
+            source.write_text(generator())
+            pages[page] = assemble(name, source, mode)
+            expected_pages.add(page)
+    if set(pages) != expected_pages:
         raise ValueError("invalid boot asset page ownership")
     if len(pages[0x3F]) % 2:
         raise ValueError("core asset payload must be word-aligned for the bootstrap copy")
     for page, data in pages.items():
         checked_payload(f"physical page ${page:02X}", data, ASSETS_MAX)
         (BUILD / f"pengo-page-{page:02x}.bin").write_bytes(data)
-    if mode == 3:
+    if mode >= 3:
         tables = tables[:tables.index("fixture_grid")]
     (BUILD / "pengo-phase2-assets.inc").write_text("\n".join(tables) + "\n")
-    resident = checked_payload("resident", assemble("resident", "main.s", mode), RESIDENT_MAX, b"\0\0")
+    resident = assemble("resident", "main.s", mode)
+    low_module = b""
+    if mode == 4:
+        labels = dict(re.findall(r"^Symbol: (\w+) .* = (\w+)$",
+                                 (BUILD / "pengo-resident.map").read_text(), re.M))
+        resident_end = int(labels["resident_end"], 16) - 0xC000
+        low_start = int(labels["low_module_start"], 16)
+        low_end = int(labels["low_module_end"], 16)
+        resident, low_module = resident[:resident_end], resident[resident_end:]
+        if low_start != 0x0800 or not low_start < low_end <= 0x1800 or (
+                len(low_module) != low_end - low_start or len(low_module) % 2):
+            raise ValueError("low runtime module overlaps state, decode scratch or stack")
+        if not (int(labels["ACTORS"], 16) + 28 <= int(labels["BEES"], 16)
+                and int(labels["BEES"], 16) + 40 <= int(labels["HUD_NUMERAL_TILES"], 16)
+                and int(labels["ODD_DIAMOND_TILE"], 16) + 144 <= int(labels["ACTOR_POSITIONS"], 16)
+                and int(labels["ACTOR_POSITIONS"], 16) + 14 <= int(labels["HUD_GLYPH_TILES"], 16)
+                and int(labels["HUD_GLYPH_TILES"], 16) + 384 <= low_start):
+            raise ValueError("Phase 4 actor, HUD or fixed-code ranges overlap")
+        (BUILD / "pengo-resident.bin").write_bytes(resident)
+        (BUILD / "pengo-low-module.bin").write_bytes(low_module)
+    resident = checked_payload("resident", resident, RESIDENT_MAX, b"\0\0")
     cart = Cartridge()
     for bank, signature in SIGNATURES.items():
         cart.put(f"bank-{bank}-signature", bank, SIGNATURE_OFFSET, signature)
@@ -161,7 +191,13 @@ def phase_assets(mode):
     offsets = {2: SIGNATURE_OFFSET + 2, 3: SIGNATURE_OFFSET + 2}
     lines = [f"BANK_{bank}_SIGNATURE equ ${value.hex()}" for bank, value in SIGNATURES.items()]
     lines += [f"BANK_SIGNATURE_ADDRESS equ ${0xC000 + SIGNATURE_OFFSET:04x}",
-              f"CORE_ASSET_BYTES equ {len(pages[0x3F])}", "BOOT_STREAM_COUNT equ 6", "boot_stream_table"]
+              f"CORE_ASSET_BYTES equ {len(pages[0x3F])}", f"BOOT_STREAM_COUNT equ {len(pages) - 1}"]
+    if low_module:
+        start = RESIDENT_MAX + len(pages[0x3F])
+        cart.put("low-module", 1, start, low_module, destination=low_start)
+        lines.extend((f"LOW_MODULE_ROM equ ${0xC000 + start:04x}", f"LOW_MODULE_BYTES equ {len(low_module)}",
+                      f"LOW_MODULE_RAM equ ${low_start:04x}"))
+    lines.append("boot_stream_table")
     for page, raw in sorted(pages.items()):
         if page == 0x3F:
             continue
@@ -194,7 +230,8 @@ def phase_assets(mode):
         raise ValueError("Phase 5 audio reservation does not fit in readable cartridge space")
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     rom_path.write_bytes(cart.image)
-    print(f"Built {len(cart.image)} bytes: resident {len(resident)}, bootstrap {len(bootstrap)}, "
+    print(f"Built {len(cart.image)} bytes: resident {len(resident)}, low module {len(low_module)}, "
+          f"bootstrap {len(bootstrap)}, "
           f"{remaining} readable ROM bytes free before Phase 5 audio")
 
 
@@ -204,6 +241,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--phase1", action="store_true")
     mode.add_argument("--phase2", action="store_true")
+    mode.add_argument("--phase3", action="store_true")
     args = parser.parse_args()
     if args.phase1:
         BUILD = BUILD / "phase1"
@@ -211,8 +249,11 @@ def main():
     elif args.phase2:
         BUILD = BUILD / "phase2"
         phase_assets(2)
-    else:
+    elif args.phase3:
+        BUILD = BUILD / "phase3"
         phase_assets(3)
+    else:
+        phase_assets(4)
 
 
 if __name__ == "__main__":

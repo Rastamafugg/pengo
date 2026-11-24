@@ -28,9 +28,9 @@
     <tbody>
     <tr><td><code>$25–$27</code></td><td>Expanded GMC audio engine and standard 4-byte streams (22 unique used cues)</td><td>23,040 across three independent windows</td></tr>
     <tr><td><code>$34</code></td><td>Writable state overflow, A/B save-under and damage ledgers</td><td>7,680</td></tr>
-    <tr><td><code>$35–$37</code></td><td>Sparse sprite streams</td><td>23,040 across three independent windows</td></tr>
+    <tr><td><code>$35–$37</code></td><td>Sparse sprite streams and packed Sno-Bee walkers on <code>$37</code></td><td>23,040 across three independent windows</td></tr>
     <tr><td><code>$39–$3B</code></td><td>Cold presentation assets</td><td>23,040 across three independent windows</td></tr>
-    <tr><td><code>$3C–$3D</code></td><td>Spare expansion pages (reserved for cold assets, sprites, or 2-page packed audio fallback)</td><td>15,360 across two independent windows</td></tr>
+    <tr><td><code>$3C–$3D</code></td><td>Compiled walk overlays: Sno-Bee (<code>$3C</code>, 4,143 B) and Pengo (<code>$3D</code>, 6,182 B), staged via <code>$23–$24</code> at boot</td><td>15,360 across two independent windows</td></tr>
     <tr><td><code>$3F</code></td><td>Default window and fixed page backing</td><td>7,680 for scoped content</td></tr>
     </tbody>
   </table>
@@ -98,6 +98,10 @@
     </tbody>
   </table>
   <p>Phase 3 uses three of the six reserved actor slots (slide, Pengo and score popup). Keep the actor decode scratch and stack reservations unchanged. Phase 4 can read <code>WALL_TICKS</code> (nonzero while active) and <code>WALL_SIDE</code> (left, right, top, bottom = 0, 1, 2, 3), and consume the latched <code>BONUS_STUN</code> request after a three-diamond award.</p>
+
+  <h3 id="phase4-capacity">Phase 4 assembled budgets</h3>
+  <p>The game uses 7,547 of 8,192 resident bytes in PAR6, leaving 645. Cartridge bank 1 supplies a fixed PAR0 module at <code>$0800–$17B9</code>: 4,026 of 4,096 bytes, including 2,176 bytes of packed Pengo walk sprites, leaving 70 bytes before <code>$1800</code>. Physical page <code>$37</code> uses 7,099 of 7,680 bytes, including 2,176 bytes of packed Sno-Bee walk sprites alongside the sparse streams. Compiled walk overlays occupy physical page <code>$3C</code> (4,143 of 7,680 bytes, 1,058 compressed, for Sno-Bee walks) and physical page <code>$3D</code> (6,182 of 7,680 bytes, 1,670 compressed, for Pengo walks), staged via <code>$23–$24</code> before all-RAM handoff. The scoped A/B save-under and damage state consumes 3,674 of 7,680 bytes on page <code>$34</code>. Decode scratch at <code>$1800–$18FF</code> and stack at <code>$1E00–$1FFF</code> remain reserved.</p>
+  <p>The 65,536-byte cartridge allocates 566 / 14,293 / 10,920 / 10,274 readable bytes in banks 0–3, leaving 15,306 / 1,579 / 4,952 / 5,598. The first 566 bytes are the bootstrap. Of the 27,435 readable bytes remaining, 3,594 are reserved for the compressed Phase 5 four-byte audio streams, leaving 23,841 for the reader, descriptors and later work. Boot and verification record segment hashes and destinations in <code>build/pengo-gmc-manifest.json</code> and <code>build/phase4-verification.json</code>.</p>
 
   <h2 id="guards">Fail-closed build and runtime gates</h2>
   <ul>

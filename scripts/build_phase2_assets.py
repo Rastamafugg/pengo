@@ -364,7 +364,108 @@ def cold_page(names, gameplay):
     return data, records
 
 
-def make_assets():
+def packed_walkers(prefix):
+    return b"".join(packed(pixel for row in sprite_pixels(source) for pixel in (*([0] * odd), *row, *([0] * odd)))
+                    for source in sprite_sources() if source[0].startswith(prefix) for odd in (0, 1))
+
+
+def overlay_code(prefix):
+    from collections import Counter
+
+    variants = [(source, odd) for source in sprite_sources() if source[0].startswith(prefix)
+                for odd in (0, 1)]
+    labels = [f"overlay_{source[0]}_{odd}" for source, odd in variants]
+    lines = ["        org $E000", "        fdb " + ",".join(labels)]
+    for label, (source, odd) in zip(labels, variants):
+        lines.append(label)
+        word_counts = Counter()
+        row_ops = []
+        for row_index, row in enumerate(sprite_pixels(source)):
+            pixels = [0] * odd + row + [0] * odd
+            pairs = list(zip(pixels[::2], pixels[1::2]))
+            if not any(high or low for high, low in pairs):
+                continue
+            solids = []
+            masked = []
+            column = 0
+            while column < len(pairs):
+                high, low = pairs[column]
+                value = high * 16 + low
+                if high and low:
+                    next_high, next_low = pairs[column + 1] if column + 1 < len(pairs) else (0, 0)
+                    if next_high and next_low:
+                        word = value * 256 + next_high * 16 + next_low
+                        word_counts[word] += 1
+                        solids.append(("W", column, word))
+                        column += 2
+                        continue
+                    solids.append(("B", column, value))
+                elif high or low:
+                    masked.append((column, 0x0F if high else 0xF0, value))
+                column += 1
+            row_ops.append((row_index, solids, masked))
+        top_words = [word for word, count in word_counts.most_common(2) if count >= 2]
+        reg_u = top_words[0] if len(top_words) >= 1 else None
+        reg_y = top_words[1] if len(top_words) >= 2 else None
+        if reg_u is not None:
+            lines.append(f"        ldu #${reg_u:04X}")
+        if reg_y is not None:
+            lines.append(f"        ldy #${reg_y:04X}")
+        reg_a = None
+        reg_b = None
+        anchor = 0
+        for row_index, solids, masked in row_ops:
+            offset = STRIDE * row_index - anchor
+            if offset:
+                lines.append(f"        leax {offset},x")
+                anchor += offset
+            for kind, column, value in solids:
+                target = ",x" if column == 0 else f"{column},x"
+                if kind == "W":
+                    high_byte, low_byte = value >> 8, value & 0xFF
+                    if reg_a == high_byte and reg_b == low_byte:
+                        lines.append(f"        std {target}")
+                    elif value == reg_u:
+                        lines.append(f"        stu {target}")
+                    elif value == reg_y:
+                        lines.append(f"        sty {target}")
+                    elif reg_a == high_byte:
+                        lines.extend((f"        ldb #${low_byte:02X}", f"        std {target}"))
+                        reg_b = low_byte
+                    elif reg_b == low_byte:
+                        lines.extend((f"        lda #${high_byte:02X}", f"        std {target}"))
+                        reg_a = high_byte
+                    else:
+                        lines.extend((f"        ldd #${value:04X}", f"        std {target}"))
+                        reg_a, reg_b = high_byte, low_byte
+                else:
+                    if reg_a == value:
+                        lines.append(f"        sta {target}")
+                    elif reg_b == value:
+                        lines.append(f"        stb {target}")
+                    else:
+                        lines.extend((f"        lda #${value:02X}", f"        sta {target}"))
+                        reg_a = value
+            for column, mask, value in masked:
+                target = ",x" if column == 0 else f"{column},x"
+                lines.append(f"        lda {target}")
+                if not ((mask == 0x0F and value == 0xF0) or (mask == 0xF0 and value == 0x0F)):
+                    lines.append(f"        anda #${mask:02X}")
+                lines.extend((f"        ora #${value:02X}", f"        sta {target}"))
+                reg_a = None
+        lines.append("        rts")
+    return "\n".join(lines) + "\n"
+
+
+def bee_overlay_code():
+    return overlay_code("bee_walk_")
+
+
+def pengo_overlay_code():
+    return overlay_code("pengo_walk_")
+
+
+def make_assets(fast_walkers=False):
     act_palettes = palettes()
     core = bytearray(b"".join(act_palettes))
     lines = ["GAMEPLAY_PALETTES equ $E000", f"BEE_BODY equ {BODY_SLOT}"]
@@ -381,6 +482,10 @@ def make_assets():
         lines.append(f"GLYPH_{name} equ {index}")
         checked_append(core, glyph_mask(code), name)
     pages, sprites = sprite_pages()
+    if fast_walkers:
+        packed_bees = packed_walkers("bee_walk_")
+        address = checked_append(pages[0x37], packed_bees, "opaque bee walkers")
+        lines.append(f"FAST_BEE_WALKS equ ${address:04x}")
     pages[0x3F] = core
     for index, name in enumerate(sprites):
         lines.append(f"SPRITE_{name.upper()} equ {index}")
@@ -397,6 +502,10 @@ def make_assets():
     lines.append("screen_table")
     for record in screens.values():
         lines.extend((f"        fcb ${record['page']:02x}", f"        fdb ${record['address']:04x}"))
+    if fast_walkers:
+        lines.append("hud_pixel_offsets")
+        for row in range(28):
+            lines.append("        fdb " + ",".join(f"${0x2000 + 132 + row * 1280 + col * 4:04x}" for col in range(7)))
     source = ET.parse(ROOT / "tiled/coco-gameplay-start.tmx").getroot()
     board = list(map(int, source.find("layer/data").text.split(",")))
     lines.append("fixture_grid")
@@ -411,5 +520,8 @@ def make_assets():
             except KeyError as error:
                 raise ValueError(f"fixture cell {col},{row}: unsupported tile quartet {quartet}") from error
         lines.append("        fcb " + ",".join(f"BLOCK_{cell}" for cell in cells))
-    return pages, lines, dict(act_palettes=[list(palette) for palette in act_palettes],
-                              blocks=BLOCKS, walls=WALLS, glyphs=GLYPHS, sprites=sprites, screens=screens)
+    manifest = dict(act_palettes=[list(palette) for palette in act_palettes],
+                    blocks=BLOCKS, walls=WALLS, glyphs=GLYPHS, sprites=sprites, screens=screens)
+    if fast_walkers:
+        manifest["opaque_bee_walks"] = dict(page=0x37, address=address, size=len(packed_bees))
+    return pages, lines, manifest

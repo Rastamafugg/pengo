@@ -33,4 +33,12 @@
 <li><code>LEAX</code> and <code>LEAY</code> update the zero flag on 6809; <code>LEAU</code> and <code>LEAS</code> do not. A HUD digit loop using <code>LEAU</code> with <code>BNE</code> ran past its intended three-byte score. Use an instruction that sets the branch condition explicitly.</li>
 <li>Scan all six PIA1 key columns and mask the PA7 comparator before applying a direct-page input override. Feed the override and the keyboard through one press-edge latch. Test both the override in XRoar and the emulated PIA keyboard matrix with the override disabled in MAME.</li>
 </ul>
+<h2>Phase 4 actor rendering and timing</h2>
+<ul>
+<li>Use direct packed writes and narrow erase strips only for known black regions with nonoverlapping actors. When clear-background actors overlap earlier actors, dispatch compiled per-alignment overlays in scoped pages (<code>$3C</code> for Sno-Bee walks, <code>$3D</code> for Pengo walks) instead of sparse-stream interpretation, and keep the sparse save-under path for unproven backgrounds. Keep owner-specific restore and damage order, and compare settled output for A and B independently.</li>
+<li>While SAM <code>TY=0</code> is active during boot, physical pages <code>$3C–$3F</code> select ROM/cartridge hardware rather than internal RAM, so LZSS expansion (which reads back from the destination window) cannot write directly to <code>$3C–$3F</code>. Stage compressed payloads targeting <code>$3C–$3F</code> through RAM pages below <code>$3C</code> (<code>$21–$24</code>) and copy them into place only after switching to <code>SAM_ALLRAM</code> (<code>TY=1</code>).</li>
+<li>Defer a score popup by one frame so its initial draw does not coincide with the full HUD score carry. Measure the carry and its following popup frame with moving actors, block and wall activity still enabled. Do not treat a fixture's timing margin as an exhaustive runtime bound.</li>
+<li>Keep the fixed low module between the mutable-state range and decode scratch; enforce the upper boundary in the cartridge builder. Preserve the fixed stack and scope only data through PAR7.</li>
+<li>For arcade flee, use the traced clock threshold and alignment dispatch, not the elapsed frames from one kill. Trigger the kill with inputs after a controlled actor setup to separate the actual Z80 state transitions from timer-injected evidence.</li>
+</ul>
 <p><a href="roadmap.html#verification">Verification gates</a> · <a href="index.html">Pengo wiki</a></p></main></body></html>

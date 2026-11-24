@@ -53,6 +53,11 @@
         "method": "Default DIP and credited start. At frame 5400 force one remaining bee and no reserve, disable the other actor slots and set the $8823 short-clock high byte to three. Observe the remaining actor's flee, shrink and clear.",
         "sha256": "375a3fc6fca44bfd9fa60cd2ef1ec08b4b10f4e794395922c6c11b01249b8d35"
       },
+      "kill_to_last": {
+        "method": "MAME 0.220, set 1 rev c, default Medium. One controlled setup at frame 5400 leaves two walking bees and no reserve. Wall-push and movement inputs then cause the original ROM to stun and squash a bee. No timer or flee-state injection.",
+        "script": "scripts/probe_final_bee.lua",
+        "log": "build/phase4-arcade-flee.log"
+      },
       "active": {
         "method": "Default medium DIP and credited start. Keep five lives available. For each act, sample 520 gameplay frames with selector 8 active and advance after forcing the clear state. Sampled frame spans can include respawn gaps.",
         "sha256": "16b4389b8a1f9b59f9c9b72bba9ed84667d03c42cdb0426e51732c4ac3f1f743"
@@ -254,7 +259,7 @@
           222,
           255
         ],
-        "coco_body_gime": "$1B",
+        "coco_body_gime": "$19",
         "medium_base_passes_per_pixel": 10,
         "mame_medium_mean_pixels_per_frame": 1.03,
         "mame_actor_frame_samples": 891,
@@ -272,7 +277,7 @@
           222,
           0
         ],
-        "coco_body_gime": "$36",
+        "coco_body_gime": "$30",
         "medium_base_passes_per_pixel": 10,
         "mame_medium_mean_pixels_per_frame": 1.003,
         "mame_actor_frame_samples": 757,
@@ -398,7 +403,7 @@
           222,
           255
         ],
-        "coco_body_gime": "$1B",
+        "coco_body_gime": "$19",
         "medium_base_passes_per_pixel": 8,
         "mame_medium_mean_pixels_per_frame": 1.305,
         "mame_actor_frame_samples": 863,
@@ -416,7 +421,7 @@
           222,
           0
         ],
-        "coco_body_gime": "$36",
+        "coco_body_gime": "$30",
         "medium_base_passes_per_pixel": 8,
         "mame_medium_mean_pixels_per_frame": 1.276,
         "mame_actor_frame_samples": 1096,
@@ -578,6 +583,19 @@
         "flee_frame": 5429,
         "shrink_frame": 5574,
         "clear_frame": 5696
+      },
+      "kill_to_flee": {
+        "run": "kill_to_last",
+        "kill_frame": 5617,
+        "kill_short_clock": "$00EE",
+        "flee_frame": 6608,
+        "flee_short_clock": "$04CD",
+        "shrink_frame": 6870,
+        "escape_frame": 6992,
+        "kill_to_flee_frames": 991,
+        "corner_travel_frames": 262,
+        "shrink_frames": 122,
+        "short_clock_threshold": "$0300"
       }
     },
     "score_units_pcs": [
@@ -755,15 +773,19 @@
       },
       {
         "name": "Flee and timeout",
-        "finding": "At cell alignment, two remaining bees reset the short IRQ counter. With fewer than three, a high byte of at least three enables the flee branch. Two minutes on the stage clock independently enable it. The bee targets a selected corner and uses a seven-pass base period. The late MAME probe verified the two-minute route. In the controlled last-bee run, flee began on frame 5429, shrinking began at 5574 and the count reached zero at 5696.",
+        "finding": "Two remaining bees reset the short IRQ counter at alignment. A high byte of at least three enables the final-bee route on eligible alignment; the two-minute stage clock independently enables flee. The bee targets a selected corner and uses a seven-pass base period. The late MAME probe verified the two-minute route. The timer-injected last-bee run entered flee at 5429 and escaped at 5696. In the input-driven kill probe, $3AAB lowered the count at frame 5617 and $340A/$348C dispatched flee at 6608. The survivor left walking dispatch at 5918 and resumed at 6607. Shrink began at 6870 and escape completed at 6992. The observed 991-frame delay is specific to this run; the rule is a clock threshold checked at eligible alignment, not a countdown started by the kill.",
         "z80_pcs": [
           "$0068",
           "$33E6",
+          "$33FC",
           "$3403",
+          "$340A",
           "$346A",
           "$348C",
           "$34F3",
-          "$3D2C"
+          "$3AAB",
+          "$3D2C",
+          "$3D66"
         ],
         "status": "rom+controlled-mame"
       },

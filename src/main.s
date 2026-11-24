@@ -136,6 +136,9 @@ align_first_vbord
         andcc #$EF
 
         ifdef PHASE3
+        ifdef PHASE4
+phase4_loop
+        endc
 phase3_loop
         else
         ifdef PHASE2
@@ -310,5 +313,16 @@ audio_write
         include "phase2_fixture.s"
         endc
         include "pengo-phase2-assets.inc"
+        endc
+        ifdef PHASE4
+resident_end
+        org $0800
+low_module_start
+        include "bees.s"
+        include "round.s"
+fast_pengo_walks
+        includebin "pengo-opaque-walks.bin"
+        align 2
+low_module_end
         endc
         end

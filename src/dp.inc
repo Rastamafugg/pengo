@@ -145,10 +145,98 @@ INIT_CELL            equ $AA
 BONUS_PAID           equ $AB
 PHASE3_STATE_END     equ $AC
 
+        ifdef PHASE4
+PHASE4_STATE_START   equ PHASE3_STATE_END
+ACT_NUMBER           equ $AC
+BEE_LIMIT            equ $AD
+BEE_PERIOD           equ $AE
+BEES_ALIVE           equ $AF
+ROUND_MODE           equ $B0
+ROUND_DELAY          equ $B1
+ROUND_TICKS          equ $B2
+FLEE_CLOCK           equ $B4
+REVEAL_TICKS         equ $B6
+REVEAL_VISIBLE       equ $B7
+EXTRA_LIFE           equ $B8
+REFRESH_CELL         equ $B9
+BEE_HUD_CACHE        equ $BA
+OVER_HUD_CACHE       equ $BB
+BEE_REMAINING        equ $BC
+BEE_TRIALS           equ $BD
+BEE_FIRST_DIR        equ $BE
+BEE_CHEW_DIR         equ $BF
+BEE_ORDER            equ $C0
+BEE_CRUSH_COUNT      equ $C1
+AUDIO_PENDING_MUSIC  equ $C2
+AUDIO_PENDING_SFX_A  equ $C3
+AUDIO_PENDING_SFX_B  equ $C4
+CLEAR_AWARD          equ $C5
+MAZE_CARVING         equ $C7
+STRIP_SAFE           equ $C8
+CLASSIFY_SLOT        equ $C9
+STRIP_OLD_ODD        equ $CB
+STRIP_NEW_ODD        equ $CC
+POPUP_DELAY          equ $CD
+PHASE4_STATE_END     equ $CE
+
+BEES                 equ $03B0
+ACTOR_POSITIONS      equ $0668
+HUD_GLYPH_TILES      equ $0680
+BEE_BYTES            equ 10
+BEE_X                equ 0
+BEE_Y                equ 1
+BEE_MODE             equ 2
+BEE_DIR              equ 3
+BEE_TICKS            equ 4
+BEE_PHASE            equ 5
+BEE_ART              equ 6
+BEE_INTENT           equ 7
+BEE_CELL             equ 8
+BEE_TARGET           equ 9
+BEE_EMPTY            equ 0
+BEE_WALK             equ 1
+BEE_HATCH            equ 2
+BEE_DIG              equ 3
+BEE_STUN             equ 4
+BEE_SQUASH           equ 5
+BEE_CARRIED          equ 6
+BEE_FLEE             equ 7
+BEE_SHRINK           equ 8
+ROUND_ACTIVE         equ 0
+ROUND_REVEAL         equ 1
+ROUND_DEATH          equ 2
+ROUND_CLEAR          equ 3
+ROUND_REFRESH        equ 4
+ROUND_OVER           equ 5
+ROUND_RETRY          equ 6
+ROUND_GENERATE       equ 7
+
+MUSIC_MAZE           equ 1
+MUSIC_READY          equ 2
+MUSIC_CLEAR          equ 4
+MUSIC_DEATH          equ 5
+MUSIC_GAME_OVER      equ 6
+MUSIC_GAMEPLAY       equ 8
+SFX_A_WALL           equ 1
+SFX_A_BREAK          equ 2
+SFX_A_LAND           equ 4
+SFX_A_SLIDE          equ 5
+SFX_B_FLEE           equ 1
+SFX_B_SQUASH         equ 2
+SFX_B_HATCH          equ 3
+SFX_B_EGG_BREAK      equ 4
+SFX_B_CRUSH          equ 5
+SFX_B_STUN           equ 6
+        endc
+
 MAZE_MASK            equ $01D0
 HUD_NUMERAL_TILES    equ $0400
 ODD_ICE_TILE         equ $0540
+        ifdef PHASE4
+ODD_DIAMOND_TILE     equ $05D0
+        else
 ODD_DIAMOND_TILE     equ $05C0
+        endc
 DIR_UP               equ 0
 DIR_DOWN             equ 1
 DIR_LEFT             equ 2
@@ -161,31 +249,51 @@ KEY_RIGHT            equ $08
 KEY_PUSH             equ $10
 KEY_OVERRIDE         equ $80
 BLOCK_EDGE           equ $FF
+        ifdef PHASE4
+SLOT_SLIDE           equ ACTORS+ACTOR_BYTES*4
+SLOT_PLAYER          equ ACTORS+ACTOR_BYTES*5
+SLOT_POPUP           equ ACTORS+ACTOR_BYTES*6
+        else
 SLOT_SLIDE           equ ACTORS
 SLOT_PLAYER          equ ACTORS+ACTOR_BYTES
 SLOT_POPUP           equ ACTORS+ACTOR_BYTES*2
+        endc
 
 GRID                 equ $0100
 GRID_SIZE            equ 195
 HUD                  equ $0200
 HUD_SIZE             equ 196
 ACTORS               equ $0390
+        ifdef PHASE4
+SLOTS                equ 7
+ACTOR_UNDER_BYTES    equ 144
+        else
 SLOTS                equ 6
+ACTOR_UNDER_BYTES    equ 128
+        endc
 ACTOR_BYTES          equ 4
 KIND_SPARSE          equ $01
 KIND_ODD             equ $02
+KIND_FAST            equ $04
+KIND_CLEAR           equ $08
 KIND_BLOCK           equ $81
 
 OWNER_A              equ $E000
 OLD_ACTORS           equ 0
 UNDERLAYS            equ SLOTS*ACTOR_BYTES
-DIRTY_CELLS          equ UNDERLAYS+SLOTS*128
+DIRTY_CELLS          equ UNDERLAYS+SLOTS*ACTOR_UNDER_BYTES
 CELL_MARKS           equ DIRTY_CELLS+GRID_SIZE
 CELL_COUNT           equ CELL_MARKS+GRID_SIZE
 DIRTY_HUD            equ CELL_COUNT+1
 HUD_MARKS            equ DIRTY_HUD+HUD_SIZE
 HUD_COUNT            equ HUD_MARKS+HUD_SIZE
 DIRTY_WALLS          equ HUD_COUNT+1
+        ifdef PHASE4
+SCORE_DIRTY          equ DIRTY_WALLS+4
+SCORE_CACHE          equ SCORE_DIRTY+1
+OWNER_SIZE           equ SCORE_CACHE+12
+        else
 OWNER_SIZE           equ DIRTY_WALLS+4
+        endc
 OWNER_B              equ OWNER_A+OWNER_SIZE
 SCOPE_STATE_BYTES    equ OWNER_SIZE*2

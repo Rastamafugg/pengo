@@ -122,6 +122,9 @@ cold_clear_byte
         clr ,y+
         cmpy OWNER
         blo cold_clear_byte
+        ifdef PHASE4
+        inc SCORE_DIRTY,u
+        endc
         lbra core_scope
 
 blit_block_16x16
@@ -349,6 +352,7 @@ write_box_bottom
         write_rows_4
         rts
 
+        ifndef PHASE4
 capture_odd_box
         lda #16
         sta ROW_COUNT
@@ -373,6 +377,200 @@ capture_odd_row
         dec ROW_COUNT
         bne capture_odd_row
         rts
+        endc
+
+        ifdef PHASE4
+capture_odd_row_9 macro
+        pulu d,x
+        std ,y
+        stx 2,y
+        pulu d,x
+        std 4,y
+        stx 6,y
+        ldb ,u
+        stb 8,y
+        leay 9,y
+        leau 152,u
+        endm
+
+capture_odd_rows_4 macro
+        capture_odd_row_9
+        capture_odd_row_9
+        capture_odd_row_9
+        capture_odd_row_9
+        endm
+
+capture_odd_box
+        tfr x,u
+        capture_odd_rows_4
+        capture_odd_rows_4
+        capture_odd_rows_4
+        capture_odd_rows_4
+        rts
+
+restore_odd_row_9 macro
+        pulu d,x
+        std ,y
+        stx 2,y
+        pulu d,x
+        std 4,y
+        stx 6,y
+        ldb ,u+
+        stb 8,y
+        leay 160,y
+        endm
+
+restore_odd_rows_4 macro
+        restore_odd_row_9
+        restore_odd_row_9
+        restore_odd_row_9
+        restore_odd_row_9
+        endm
+
+restore_odd_underlay
+        tfr x,u
+        restore_odd_rows_4
+        restore_odd_rows_4
+        restore_odd_rows_4
+        restore_odd_rows_4
+        rts
+
+        endc
+clear_known_row macro
+        ifne \1
+        pshu d,x,y,dp
+        else
+        pshu d,x,y
+        endc
+        std ,--u
+        ifne \2
+        leau 168+\1,u
+        endc
+        endm
+
+clear_known_rows macro
+        clear_known_row \1,1
+        clear_known_row \1,1
+        clear_known_row \1,1
+        clear_known_row \1,\2
+        endm
+
+strip_rows macro
+        ifne \2-1
+        std \1,y
+        ifeq \2-3
+        stb \1+2,y
+        endc
+        ifeq \2-4
+        std \1+2,y
+        endc
+        else
+        stb \1,y
+        endc
+        endm
+
+strip_rows_4 macro
+        strip_rows \1,\2
+        strip_rows \1+160,\2
+        strip_rows \1+320,\2
+        strip_rows \1+480,\2
+        endm
+
+strip_columns macro
+        ldd #0
+        strip_rows_4 0,\1
+        strip_rows_4 640,\1
+        strip_rows_4 1280,\1
+        strip_rows_4 1920,\1
+        orcc #1
+        rts
+        endm
+
+        ifdef PHASE4
+clear_known_even
+        leau 8,y
+        ldd #0
+        ldx #0
+        tfr d,y
+        clear_known_rows 0,1
+        clear_known_rows 0,1
+        clear_known_rows 0,1
+        clear_known_rows 0,0
+        rts
+clear_known_odd
+        leau 9,y
+        ldd #0
+        ldx #0
+        tfr d,y
+        clear_known_rows 1,1
+        clear_known_rows 1,1
+        clear_known_rows 1,1
+        clear_known_rows 1,0
+        rts
+
+restore_strip
+        ldx ACTOR_CURSOR
+        ldb ,x
+        bitb #KIND_FAST
+        beq strip_unavailable
+        anda #KIND_ODD
+        lsra
+        sta STRIP_OLD_ODD
+        andb #KIND_ODD
+        lsrb
+        stb STRIP_NEW_ODD
+        ldd 2,x
+        pshs y
+        subd ,s++
+        beq strip_right_from_zero
+        tsta
+        bmi strip_right
+        cmpd #3
+        bhi strip_unavailable
+        cmpb #1
+        beq strip_one
+        cmpb #2
+        beq strip_two_near
+        lbra strip_three
+strip_right
+        cmpd #$FFFD
+        blo strip_unavailable
+strip_right_from_zero
+        negb
+        addb STRIP_OLD_ODD
+        subb STRIP_NEW_ODD
+        beq strip_complete
+        bmi strip_complete
+        ldy 2,x
+        leay 8,y
+        tst STRIP_NEW_ODD
+        beq strip_right_ready
+        leay 1,y
+strip_right_ready
+        cmpb #1
+        beq strip_one
+        cmpb #2
+        beq strip_two_near
+        cmpb #3
+        lbeq strip_three
+        lbra strip_four
+strip_two_near
+        lbra strip_two
+strip_unavailable
+        andcc #$FE
+        rts
+strip_complete
+        orcc #1
+        rts
+strip_one
+        strip_columns 1
+strip_two
+        strip_columns 2
+strip_three
+        strip_columns 3
+strip_four
+        strip_columns 4
+        endc
 
 restore_odd_box
         lda #16
@@ -641,8 +839,12 @@ frame_owner
         stu OWNER
         leax OLD_ACTORS+(RENDER_SLOTS-1)*ACTOR_BYTES,u
         stx SAVE_CURSOR
-        leax UNDERLAYS+(RENDER_SLOTS-1)*128,u
+        leax UNDERLAYS+(RENDER_SLOTS-1)*ACTOR_UNDER_BYTES,u
         stx UNDER_CURSOR
+        ifdef PHASE4
+        ldx #ACTORS+(RENDER_SLOTS-1)*ACTOR_BYTES
+        stx ACTOR_CURSOR
+        endc
         lda #RENDER_SLOTS
         sta ACTOR_COUNT
 frame_restore
@@ -650,19 +852,48 @@ frame_restore
         lda ,u
         beq frame_next_restore
         ldy 2,u
+        ifdef PHASE4
+        bita #KIND_CLEAR
+        bne frame_restore_clear
+        endc
         ldx UNDER_CURSOR
         bita #KIND_ODD
         bne frame_restore_odd
         lbsr write_opaque_box
         bra frame_next_restore
 frame_restore_odd
+        ifdef PHASE4
+        lbsr restore_odd_underlay
+        bra frame_next_restore
+frame_restore_clear
+        tst STRIP_SAFE
+        beq frame_restore_clear_full
+        lbsr restore_strip
+        bcs frame_next_restore
+        ldu SAVE_CURSOR
+        lda ,u
+        ldy 2,u
+frame_restore_clear_full
+        bita #KIND_ODD
+        bne frame_restore_clear_odd
+        lbsr clear_known_even
+        bra frame_next_restore
+frame_restore_clear_odd
+        lbsr clear_known_odd
+        else
         lbsr restore_odd_box
+        endc
 frame_next_restore
+        ifdef PHASE4
+        ldx ACTOR_CURSOR
+        leax -ACTOR_BYTES,x
+        stx ACTOR_CURSOR
+        endc
         ldd SAVE_CURSOR
         subd #ACTOR_BYTES
         std SAVE_CURSOR
         ldd UNDER_CURSOR
-        subd #128
+        subd #ACTOR_UNDER_BYTES
         std UNDER_CURSOR
         dec ACTOR_COUNT
         bne frame_restore
@@ -686,6 +917,10 @@ frame_capture
         beq frame_next_capture
         ldx 2,u
         stx 2,y
+        ifdef PHASE4
+        bita #KIND_CLEAR
+        bne frame_next_capture
+        endc
         ldy UNDER_CURSOR
         bita #KIND_ODD
         bne frame_capture_odd
@@ -698,7 +933,7 @@ frame_next_capture
         leax ACTOR_BYTES,x
         stx SAVE_CURSOR
         ldx UNDER_CURSOR
-        leax 128,x
+        leax ACTOR_UNDER_BYTES,x
         stx UNDER_CURSOR
         ldx ACTOR_CURSOR
         leax ACTOR_BYTES,x
@@ -718,6 +953,17 @@ frame_draw
         beq frame_next_actor
         bmi frame_draw_block
         ldx 2,u
+        ifdef PHASE4
+        bita #KIND_FAST
+        bne frame_draw_fast
+        cmpb #SPRITE_PENGO_PUSH_UP_0
+        blo frame_draw_pengo_overlay
+        cmpb #SPRITE_BEE_WALK_UP_0
+        blo frame_draw_even_path
+        cmpb #SPRITE_BEE_DIG_UP_0
+        blo frame_draw_bee_overlay
+frame_draw_even_path
+        endc
         anda #KIND_ODD
         beq frame_draw_even
         lda #3
@@ -730,13 +976,42 @@ frame_draw_block
         ifdef PHASE3
         bita #KIND_ODD
         beq frame_draw_block_even
+        ifdef PHASE4
+        lbsr draw_block_odd_phase4
+        else
         tfr b,a
         lbsr draw_block_odd_at_x
+        endc
         bra frame_next_actor
 frame_draw_block_even
         endc
         tfr b,a
         lbsr draw_block_at_x
+        ifdef PHASE4
+        bra frame_next_actor
+frame_draw_fast
+        bsr draw_fast_walker
+        bra frame_next_actor
+frame_draw_bee_overlay
+        subb #SPRITE_BEE_WALK_UP_0
+        lda #$3C
+        bra frame_draw_overlay
+frame_draw_pengo_overlay
+        lda #$3D
+frame_draw_overlay
+        sta GIME_PAR+7
+        lslb
+        lslb
+        lda ,u
+        bita #KIND_ODD
+        beq frame_draw_overlay_go
+        addb #2
+frame_draw_overlay_go
+        ldy #$E000
+        jsr [b,y]
+        lda #CORE_PAGE
+        sta GIME_PAR+7
+        endc
 frame_next_actor
         ldx ACTOR_CURSOR
         leax ACTOR_BYTES,x
@@ -753,6 +1028,40 @@ frame_publish
 frame_render_end
         rts
 
+        ifdef PHASE4
+draw_fast_walker
+        pshs a
+        tfr x,y
+        ldu #fast_pengo_walks
+        cmpb #SPRITE_BEE_WALK_UP_0
+        blo draw_fast_index
+        subb #SPRITE_BEE_WALK_UP_0
+        lda #$37
+        sta GIME_PAR+7
+        ldu #FAST_BEE_WALKS
+draw_fast_index
+        lda #17
+        mul
+        lslb
+        rola
+        lslb
+        rola
+        lslb
+        rola
+        lslb
+        rola
+        leax d,u
+        puls a
+        bita #KIND_ODD
+        beq draw_fast_even
+        leax 128,x
+        lbsr restore_odd_underlay
+        lbra core_scope
+draw_fast_even
+        lbsr write_opaque_box
+        lbra core_scope
+        endc
+
         ifdef PHASE3
 project_game_cell
         tfr a,b
@@ -761,6 +1070,10 @@ project_game_cell
         ldb ,x
         cmpb #BLOCK_EGG_FLASH
         bne project_game_diamond
+        ifdef PHASE4
+        tst REVEAL_VISIBLE
+        bne project_game_block
+        endc
         ldb #BLOCK_ICE
 project_game_diamond
         cmpb #BLOCK_DIAMOND
@@ -775,9 +1088,51 @@ project_game_block
         pshs b
         lbsr grid_cell_address
         puls a
+        ifdef PHASE4
+        tsta
+        bne project_nonempty_block
+        tfr x,y
+        lbra clear_known_even
+project_nonempty_block
+        endc
         lbra draw_block_at_x
 
 draw_block_odd_at_x
+        ifdef PHASE4
+draw_block_odd_phase4
+        tfr x,y
+        ldx #ODD_ICE_TILE
+        cmpb #BLOCK_ICE
+        beq draw_odd_phase4_kind
+        ldx #ODD_DIAMOND_TILE
+draw_odd_phase4_kind
+        bita #KIND_FAST
+        lbne restore_odd_underlay
+        tfr x,u
+        lda #16
+        sta ROW_COUNT
+draw_odd_masked_row
+        lda ,y
+        anda #$F0
+        ora ,u+
+        sta ,y
+        pulu d,x
+        std 1,y
+        stx 3,y
+        pulu d
+        std 5,y
+        ldd ,u++
+        sta 7,y
+        lda 8,y
+        anda #$0F
+        pshs b
+        ora ,s+
+        sta 8,y
+        leay 160,y
+        dec ROW_COUNT
+        bne draw_odd_masked_row
+        rts
+        else
         tfr x,y
         ldx #ODD_ICE_TILE
         cmpa #BLOCK_ICE
@@ -785,11 +1140,38 @@ draw_block_odd_at_x
         ldx #ODD_DIAMOND_TILE
 draw_odd_cached
         lbra restore_odd_box
+        endc
 
 cache_odd_block
         lbsr block_pointer
         lda #16
         sta ROW_COUNT
+        ifdef PHASE4
+cache_raw_odd_row
+        ldx #8
+        clra
+cache_raw_odd_byte
+        ldb ,u+
+        pshs b
+        lsrb
+        lsrb
+        lsrb
+        lsrb
+        stb GLYPH_BITS
+        ora GLYPH_BITS
+        sta ,y+
+        puls a
+        lsla
+        lsla
+        lsla
+        lsla
+        leax -1,x
+        bne cache_raw_odd_byte
+        sta ,y+
+        dec ROW_COUNT
+        bne cache_raw_odd_row
+        rts
+        else
 cache_odd_row
         lda ,u
         lsra
@@ -825,11 +1207,34 @@ cache_odd_pairs
         dec ROW_COUNT
         bne cache_odd_row
         rts
+        endc
 
 cache_hud_numerals
         ldu #TEXT_MASKS+GLYPH_0*8
         ldx #glyph_quartets
         ldy #HUD_NUMERAL_TILES
+        ifdef PHASE4
+        lda #80
+        bsr cache_glyph_rows
+        ldy #HUD_GLYPH_TILES
+        ldu #hud_cached_glyphs
+cache_other_glyph
+        lda ,u+
+        bmi cache_hud_done
+        pshs u
+        ldb #8
+        mul
+        addd #TEXT_MASKS
+        tfr d,u
+        lda #8
+        bsr cache_glyph_rows
+        puls u
+        bra cache_other_glyph
+cache_hud_done
+        rts
+cache_glyph_rows
+        sta ROW_COUNT
+        endc
 cache_numeral_row
         ldb ,u+
         stb GLYPH_BITS
@@ -848,9 +1253,20 @@ cache_numeral_row
         anda #$33
         andb #$33
         std ,y++
+        ifdef PHASE4
+        dec ROW_COUNT
+        bne cache_numeral_row
+        else
         cmpy #HUD_NUMERAL_TILES+320
         blo cache_numeral_row
+        endc
         rts
+
+        ifdef PHASE4
+hud_cached_glyphs
+        fcb GLYPH_SPACE,GLYPH_LIFE_TL,GLYPH_LIFE_TR,GLYPH_LIFE_BL,GLYPH_LIFE_BR
+        fcb GLYPH_G,GLYPH_A,GLYPH_M,GLYPH_E,GLYPH_O,GLYPH_V,GLYPH_R,$FF
+        endc
 
 wall_write_4 macro
         std \1,y
@@ -858,6 +1274,37 @@ wall_write_4 macro
         endm
 
 project_hud_damage
+        ifdef PHASE4
+        tst SCORE_DIRTY,u
+        beq project_hud_pending
+        lbsr project_live_scores
+project_hud_pending
+        lda HUD_COUNT,u
+        beq project_hud_done
+        sta DAMAGE_COUNT
+        clr HUD_COUNT,u
+        leax DIRTY_HUD,u
+project_hud_next
+        ldb ,x+
+        stx DAMAGE_CURSOR
+        leax HUD_MARKS,u
+        abx
+        clr ,x
+        clra
+        lslb
+        rola
+        ldx #hud_pixel_offsets
+        ldy d,x
+        lsra
+        rorb
+        bsr project_hud_numeral
+        ldu OWNER
+        ldx DAMAGE_CURSOR
+        dec DAMAGE_COUNT
+        bne project_hud_next
+project_hud_done
+        rts
+        else
         tst HUD_COUNT,u
         beq project_hud_done
         clr HUD_COUNT,u
@@ -880,15 +1327,21 @@ project_hud_advance
         bra project_hud_next
 project_hud_done
         rts
+        endc
 
 project_hud_numeral
         ldx #HUD
         abx
         abx
         lda ,x
+        ifdef PHASE4
+        cmpa #10
+        bhs project_hud_non_numeral
+        endc
         ldb #32
         mul
         addd #HUD_NUMERAL_TILES
+project_hud_cached
         tfr d,u
         pulu d,x
         wall_write_4 0
@@ -907,7 +1360,55 @@ project_hud_numeral
         pulu d,x
         wall_write_4 1120
         rts
+        ifdef PHASE4
+project_hud_non_numeral
+        ldu #hud_cached_glyphs
+        ldb #0
+project_hud_find_glyph
+        cmpa ,u+
+        beq project_hud_extra_tile
+        incb
+        bra project_hud_find_glyph
+project_hud_extra_tile
+        lda #32
+        mul
+        addd #HUD_GLYPH_TILES
+        bra project_hud_cached
 
+project_live_scores
+        clr SCORE_DIRTY,u
+        leau SCORE_CACHE,u
+        ldx #HUD+3*14
+        ldy #FB_BASE+132+3*1280
+        bsr project_score_row
+        ldx #HUD+7*14
+        ldy #FB_BASE+132+7*1280
+        bsr project_score_row
+        ldu OWNER
+        rts
+project_score_row
+        ldb #6
+        stb RECIPE_COLUMNS
+project_score_next
+        lda ,x
+        cmpa ,u+
+        beq project_score_advance
+        sta -1,u
+        pshs x,u
+        ldb #32
+        mul
+        addd #HUD_NUMERAL_TILES
+        lbsr project_hud_cached
+        puls x,u
+project_score_advance
+        leax 2,x
+        leay 4,y
+        dec RECIPE_COLUMNS
+        bne project_score_next
+        rts
+        endc
+
+        ifndef PHASE4
 hud_numeral_pos macro
         fcb \1*7+\2
         fdb FB_BASE+132+\1*1280+\2*4
@@ -929,6 +1430,7 @@ hud_numeral_positions
         hud_numeral_pos 16,0
         hud_numeral_pos 21,0
         fcb $FF
+        endc
 
 project_wall_rows
         ldx #WALL_STATE
@@ -1014,8 +1516,16 @@ hydrate_game
         lda #BLOCK_DIAMOND
         ldy #ODD_DIAMOND_TILE
         lbsr cache_odd_block
+        ifdef PHASE4
+        lda ACT_NUMBER
+        deca
+        else
         clra
+        endc
         lbsr stage_gameplay_palette
+        ifdef PHASE4
+        lbsr round_hud
+        endc
         lda #FB_A_PAGE
         lbsr map_back
         lbsr hydrate_back

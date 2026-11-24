@@ -197,7 +197,9 @@ def read_sources(payloads, manifest):
             require(unpack(rendered) == expected_pixels, f"{name}: sparse pixels or preserved nibbles differ")
     for page, stream_intervals in intervals.items():
         ordered = sorted(stream_intervals)
-        require(ordered[0][0] == 0 and ordered[-1][1] == len(payloads[page]) and
+        extra = art.get("opaque_bee_walks", {})
+        end = extra["address"] - 0xE000 if extra.get("page") == page else len(payloads[page])
+        require(ordered[0][0] == 0 and ordered[-1][1] == end and
                 all(first[1] == second[0] for first, second in zip(ordered, ordered[1:])),
                 f"sprite page {page:#x}: overlap or unaccounted bytes")
     return palette_checks, blocks, glyphs, sprites

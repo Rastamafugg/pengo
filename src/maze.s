@@ -1,6 +1,15 @@
 MAZE_DEFAULT_SEED equ $1235
 
 maze_generate
+        ifdef PHASE4
+        bsr maze_begin
+maze_generation_loop
+        bsr maze_generate_step
+        bcc maze_generation_loop
+        rts
+maze_begin
+        clr MAZE_CARVING
+        endc
         ldx #GRID
         lda #BLOCK_ICE
 maze_fill
@@ -19,6 +28,12 @@ maze_fill
         clr 1,x
         ldd #$0101
         std MAZE_SWEEP
+        ifdef PHASE4
+        rts
+maze_generate_step
+        tst MAZE_CARVING
+        bne maze_pick_direction
+        endc
 maze_sweep_cell
         ldd MAZE_SWEEP
         std MAZE_WALK
@@ -53,19 +68,42 @@ maze_pick_direction
         sta ,x
         lda #2
         bsr maze_scan_directions
+        ifdef PHASE4
+        bne maze_suspend_walk
+        else
         bne maze_pick_direction
+        endc
 maze_sweep_next
+        ifdef PHASE4
+        clr MAZE_CARVING
+        endc
         inc MAZE_SWEEP+1
         lda MAZE_SWEEP+1
         cmpa #8
+        ifdef PHASE4
+        blo maze_suspend
+        else
         blo maze_sweep_cell
+        endc
         lda #1
         sta MAZE_SWEEP+1
         inc MAZE_SWEEP
         lda MAZE_SWEEP
         cmpa #9
+        ifdef PHASE4
+        blo maze_suspend
+        lbsr maze_place_objects
+        orcc #1
+        rts
+maze_suspend_walk
+        inc MAZE_CARVING
+maze_suspend
+        andcc #$FE
+        rts
+        else
         blo maze_sweep_cell
         bra maze_place_objects
+        endc
 
 maze_scan_directions
         pshs a
@@ -121,7 +159,11 @@ maze_random
         rts
 
 maze_place_objects
+        ifdef PHASE4
+        lda BEES_ALIVE
+        else
         lda #6
+        endc
         sta MAZE_COUNT
 maze_place_egg
         bsr maze_sample
@@ -159,6 +201,7 @@ maze_place_diamond
         sta ,x
         dec MAZE_COUNT
         bne maze_place_diamond
+maze_player_spawn
         ldy #maze_spawn_candidates
 maze_spawn_next
         ldd ,y++
@@ -172,7 +215,20 @@ maze_spawn_next
         beq maze_spawn_ready
         cmpy #maze_spawn_end
         blo maze_spawn_next
+        ifdef PHASE4
+        ldx #GRID
+maze_spawn_scan
+        tst ,x+
+        bne maze_spawn_scan
+        leax -GRID-1,x
+        tfr x,d
+        tfr b,a
+        lbsr bee_cell_pixels
+        std PLAYER_X
+        rts
+        else
         ldd #0
+        endc
 maze_spawn_ready
         lsla
         lsla
@@ -186,7 +242,7 @@ maze_spawn_ready
         rts
 
 maze_sample
-        bsr maze_random
+        lbsr maze_random
         anda #7
         cmpa #6
         bhs maze_sample
