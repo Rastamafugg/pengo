@@ -1,143 +1,295 @@
 {
   "status": "pass",
-  "hardware_mode": "320x225 RGB, 16 colours",
+  "hardware_mode": "320x225 CoCo 3 RGB, 16 colors",
+  "scripted_actor_paths_verified": 91,
+  "traced_frames_reconstructed": 83034,
+  "retained_mame_trace_comparisons": {
+    "attract_menu_pengo_sprite_keyframes": 15,
+    "attract_menu_pushed_t_keyframes": 15,
+    "curtain_palette_cycle_steps": 27,
+    "demo_block_event_frames": {
+      "attract-demo-horiz": 583,
+      "attract-demo-vert": 600
+    }
+  },
+  "raw_trace_mismatches": 0,
   "screens": [
+    {
+      "name": "attract-menu",
+      "status": "pass",
+      "palette_colours": 5,
+      "tile_layers": 4,
+      "object_groups": 1,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 6,
+      "framebuffer_sha256": "a9d95eace73d4c955471af76d091683a301e1e6e23fd7937debde1becb988d7f"
+    },
     {
       "name": "attract-thanks",
       "status": "pass",
       "palette_colours": 3,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 0
+      "tile_layers": 4,
+      "object_groups": 2,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 0,
+      "framebuffer_sha256": "803f0b09dea80286e05562c1a8ee3f16eccf16ff679ef54391843de3d75be771"
     },
     {
       "name": "attract-title",
       "status": "pass",
       "palette_colours": 7,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 2
+      "tile_layers": 6,
+      "object_groups": 5,
+      "path_objects": 18,
+      "scripted_actor_paths": 18,
+      "traced_frames_reconstructed": 10707,
+      "actors": 2,
+      "framebuffer_sha256": "0e844b11cff5092318d2e2090e7028ab8f35baeabbcc06b0f07c152bc0847fef"
     },
     {
       "name": "attract-curtain",
       "status": "pass",
       "palette_colours": 12,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 3,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 3757,
+      "actors": 6,
+      "framebuffer_sha256": "ec82a236d4287a5444513f1755ebcc961fc052f6d2e2544b9d780673b4136c17"
     },
     {
       "name": "attract-demo",
       "status": "pass",
       "palette_colours": 8,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 5
+      "tile_layers": 8,
+      "object_groups": 4,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 17753,
+      "actors": 5,
+      "framebuffer_sha256": "d002d57e091c1b7628d8867fe120b5fba686a0f2b2ec2f636f771eeac68feef2"
+    },
+    {
+      "name": "attract-demo-horiz",
+      "status": "pass",
+      "palette_colours": 8,
+      "tile_layers": 8,
+      "object_groups": 4,
+      "path_objects": 7,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 16118,
+      "actors": 6,
+      "framebuffer_sha256": "3e1babc595c93ecbac214443142b81b398ad2d4a1c97103ca975ad6b9d5241e8"
+    },
+    {
+      "name": "attract-demo-vert",
+      "status": "pass",
+      "palette_colours": 8,
+      "tile_layers": 8,
+      "object_groups": 4,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 17753,
+      "actors": 5,
+      "framebuffer_sha256": "d002d57e091c1b7628d8867fe120b5fba686a0f2b2ec2f636f771eeac68feef2"
     },
     {
       "name": "gameplay-start",
       "status": "pass",
       "palette_colours": 8,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 1
+      "tile_layers": 8,
+      "object_groups": 1,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 1,
+      "framebuffer_sha256": "be17a18e783aeb0476fc0541611c6f2c5a32b2476835fb7bfc5c81602e897e7c"
     },
     {
       "name": "gameplay",
       "status": "pass",
       "palette_colours": 8,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 4
+      "tile_layers": 8,
+      "object_groups": 1,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 4,
+      "framebuffer_sha256": "9c058441b5523fc33d2f13ac01db48efc1195287175bb9b7e804af2e28128f20"
     },
     {
       "name": "player-ready",
       "status": "pass",
-      "palette_colours": 7,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 0
+      "palette_colours": 8,
+      "tile_layers": 9,
+      "object_groups": 1,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 1,
+      "framebuffer_sha256": "9dacfdbdf0e383de292e2c482305d5eb0a663f53371fa74c37cd94c10f5633ef"
     },
     {
       "name": "credit-start",
       "status": "pass",
       "palette_colours": 6,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 1
+      "tile_layers": 5,
+      "object_groups": 2,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 1,
+      "framebuffer_sha256": "d5a5a84d1d1c8c029bf1b652518d43c6e5f98939d436c35d770deef1228feeb1"
+    },
+    {
+      "name": "act-clear-odd",
+      "status": "pass",
+      "palette_colours": 6,
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 1,
+      "scripted_actor_paths": 1,
+      "traced_frames_reconstructed": 168,
+      "actors": 0,
+      "framebuffer_sha256": "a74901b1126d74d9c619d64b0d01f55a6a0c4121696058e11e654a0a3d8b0ced"
     },
     {
       "name": "highscore-entry",
       "status": "pass",
       "palette_colours": 7,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 0
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 0,
+      "framebuffer_sha256": "c8855f75df4a7792ddcd0e76999ef6f8ee9b79a1083fbc7998997f4b36f6bc35"
+    },
+    {
+      "name": "options",
+      "status": "pass",
+      "palette_colours": 4,
+      "tile_layers": 6,
+      "object_groups": 1,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 0,
+      "framebuffer_sha256": "ca696c3d3207c2e01ec39517c9feb63d7a9ffc6808d32cdf419e177e6a354b89"
+    },
+    {
+      "name": "keybinds",
+      "status": "pass",
+      "palette_colours": 6,
+      "tile_layers": 6,
+      "object_groups": 1,
+      "path_objects": 0,
+      "scripted_actor_paths": 0,
+      "traced_frames_reconstructed": 0,
+      "actors": 0,
+      "framebuffer_sha256": "37a12ac5fb5a9aff6c169a2654e6725f7547fb8d0b6d1fe84510a7636b567e86"
     },
     {
       "name": "intermission-act-2",
       "status": "pass",
       "palette_colours": 9,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 2474,
+      "actors": 6,
+      "framebuffer_sha256": "39528ee347ab8020008c98914ebf65c1272e5df2f01675c5712cdd92fa3d9b32"
     },
     {
       "name": "intermission-act-4",
       "status": "pass",
       "palette_colours": 9,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 2246,
+      "actors": 6,
+      "framebuffer_sha256": "985095944f7520f6436ad4133b7070c184f335e21fa4456ce885d1b519328dca"
     },
     {
       "name": "intermission-act-6",
       "status": "pass",
       "palette_colours": 9,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 2632,
+      "actors": 6,
+      "framebuffer_sha256": "9a1db13dbcdf1b7a3cae127c33dd9d0770d85f54c937da2ec541b48f6b8fce8b"
     },
     {
       "name": "intermission-act-8",
       "status": "pass",
       "palette_colours": 9,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 2355,
+      "actors": 6,
+      "framebuffer_sha256": "58b11a8c63afe0e4f59a43183f40561cae109df0acc36864a1b197648ea7d616"
     },
     {
       "name": "intermission-act-10",
       "status": "pass",
       "palette_colours": 8,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 1749,
+      "actors": 6,
+      "framebuffer_sha256": "0195503ae0f6fd507a7e4d67abcce283c1fa1572910f873a98ef4bf2f31b6a32"
     },
     {
       "name": "intermission-act-12",
       "status": "pass",
       "palette_colours": 8,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 1786,
+      "actors": 6,
+      "framebuffer_sha256": "4a9347c709b80cba44e7f4e62bb96d05efd70bc8224d267984205f87f318d355"
     },
     {
       "name": "intermission-act-14",
       "status": "pass",
       "palette_colours": 8,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 6
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 1750,
+      "actors": 6,
+      "framebuffer_sha256": "12f8c98f58ba2dde1189bce2294381f27fbb99c0b5cb86b7379f20993866e4f6"
     },
     {
       "name": "intermission-act-16",
       "status": "pass",
       "palette_colours": 8,
-      "pixels": 72000,
-      "framebuffer_bytes": 36000,
-      "sprites": 5
+      "tile_layers": 6,
+      "object_groups": 2,
+      "path_objects": 6,
+      "scripted_actor_paths": 6,
+      "traced_frames_reconstructed": 1786,
+      "actors": 5,
+      "framebuffer_sha256": "ddb56c6566258ad4bbf2d026d240694808e5ec0b5e3da62f179430eb89302592"
     }
   ],
-  "scope": "TMX, tile geometry, object placement, RGB palette, packed frame and preview checks; no runtime display claim"
+  "scope": "TMX XML, semantic layers, GIDs, path geometry, lossless keyframes, available raw MAME frame-by-frame path round trips, exact menu/palette/demo comparisons with retained compact MAME trace JSON, preview rendering, palette and packed-frame round trips; runtime display and physical hardware are not measured"
 }

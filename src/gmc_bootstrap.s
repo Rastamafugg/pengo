@@ -76,6 +76,7 @@ boot_select_signature3
         lda #$5A
         sta BOOT_PROOF
 
+        ifndef PHASE6
         lda #RESIDENT_STAGE
         sta GIME_PAR+5
         lda #1
@@ -101,6 +102,7 @@ boot_select_resident
         ldy #LOW_MODULE_RAM
         ldu #LOW_MODULE_BYTES
         lbsr copy_words
+        endc
         endc
         ifndef PHASE2
         lda #FB_A_PAGE
@@ -201,6 +203,20 @@ copy_words
         bne copy_words
         rts
 
+        ifdef PHASE6
+expand_stream
+        tfr y,u
+        lbsr zx0_decompress
+        tfr u,y
+        cmpx BOOT_SRC_END
+        lbne bad_stream
+        cmpy BOOT_DST_END
+        lbne bad_stream
+        rts
+ZX0_VAR1 equ BOOT_LZ_FLAGS
+ZX0_VAR2 equ BOOT_LZ_BITS
+        include "zx0.s"
+        else
 expand_stream
         clr BOOT_LZ_BITS
 lz_token
@@ -261,6 +277,7 @@ lz_end
         bne bad_stream
         rts
 
+        endc
 bad_signature2
         lda #2
         bra boot_failed

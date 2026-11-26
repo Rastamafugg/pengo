@@ -351,7 +351,10 @@ def verify_xroar(binary, boot, run, rom, frames):
 
 def alias_fixture(boot, rom, phase=1):
     image = bytearray(rom)
-    for name in BANK_SITES:
+    # Phase 6 loads the resident through the stream loop.
+    sites = tuple(name for name in BANK_SITES
+                  if phase != 6 or name != "boot_select_resident")
+    for name in sites:
         start = boot[name] - 0xC000
         require(image[start:start + 3] == b"\xb7\xff\x40", f"unexpected bank STA encoding at {name}")
         image[start + 2] = 0x44

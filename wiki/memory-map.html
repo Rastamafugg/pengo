@@ -8,14 +8,14 @@
 </head>
 <body><main class="wiki-main">
   <h1>CoCo 3 memory map</h1>
-  <p>The game targets a 512 KiB CoCo 3 and a four-bank, 64 KiB Game Master Cartridge (GMC). Boot expands launch payloads from cartridge into RAM with LZSS, a backward-match compression format. The game runs with SAM <code>TY=1</code> in all-RAM mode. Cartridge bank selection is confined to boot. The existing audio testers retain their separate <code>$C000–$DFFF</code> cartridge payload and <code>$0800–$7FFF</code> framebuffer contract. <a href="lessons.html">LadyBug reuse and tester constraints</a></p>
+  <p>The game targets a 512 KiB CoCo 3 and a four-bank, 64 KiB Game Master Cartridge (GMC). The Phase 6 loader expands ZX0 classic streams into RAM. Earlier phase fixtures use LZSS. The game runs with SAM <code>TY=1</code> in all-RAM mode. Cartridge bank selection is confined to boot. The audio testers use their own <code>$C000–$DFFF</code> cartridge payload and <code>$0800–$7FFF</code> framebuffer. <a href="lessons.html">LadyBug reuse and tester constraints</a></p>
 
   <h2 id="mmu">CPU address space</h2>
   <p>The GIME memory management unit divides logical memory into eight 8 KiB pages. The page address registers (PARs) below describe the active task map. The interrupt request handler (IRQ) and its handshake use fixed memory.</p>
   <table class="wiki-table">
     <thead><tr><th>Register</th><th>Logical address</th><th>Physical page</th><th>Owner</th></tr></thead>
     <tbody>
-    <tr><td>PAR0</td><td><code>$0000–$1FFF</code></td><td><code>$38</code></td><td>Fixed low RAM. Direct page and IRQ handshake <code>$0000–$00FF</code>. Mutable 15×13 block grid and helpers below <code>$1800</code>. Actor decode scratch <code>$1800–$18FF</code>. Stack <code>$1E00–$1FFF</code>, initial SP <code>$1FFE</code>.</td></tr>
+    <tr><td>PAR0</td><td><code>$0000–$1FFF</code></td><td><code>$38</code></td><td>Fixed low RAM. Direct page and IRQ handshake <code>$0000–$00FF</code>. Mutable 15×13 block grid and helpers below <code>$1800</code>. Actor decode scratch <code>$1800–$18FF</code>. Phase 6 presentation state and fixed routines <code>$1900–$1DFF</code>. Stack <code>$1E00–$1FFF</code>, initial SP <code>$1FFE</code>.</td></tr>
     <tr><td>PAR1–PAR5</td><td><code>$2000–$BFFF</code></td><td><code>$28–$2C</code> or <code>$2D–$31</code></td><td>Five contiguous pages of the current BACK framebuffer. The GIME scans FRONT at its physical base.</td></tr>
     <tr><td>PAR6</td><td><code>$C000–$DFFF</code></td><td><code>$3E</code></td><td>Fixed 8 KiB resident game engine. Scoped page callers and interrupt-critical code use fixed memory.</td></tr>
     <tr><td>PAR7</td><td><code>$E000–$FDFF</code></td><td>Default <code>$3F</code>, scoped below</td><td>7,680-byte data window. Return to the saved page at the end of each scope.</td></tr>
@@ -26,7 +26,12 @@
   <table class="wiki-table">
     <thead><tr><th>PAR7 page</th><th>Payload</th><th>Maximum mapped bytes</th></tr></thead>
     <tbody>
+    <tr><td><code>$01–$0A, $10–$11</code></td><td>Boot-expanded, palette-indexed sprite poses for native tracks</td><td>7,680 per page</td></tr>
+    <tr><td><code>$0B</code></td><td>Native track player, scene tables and opaque title legend pixels</td><td>7,680</td></tr>
+    <tr><td><code>$1F</code></td><td>Cold-screen atlas and recipes for demo and ready screens</td><td>7,680</td></tr>
+    <tr><td><code>$20</code></td><td>Aurora palette, demo event and title logo routines, plus the white menu font</td><td>7,680</td></tr>
     <tr><td><code>$25–$27</code></td><td>Expanded GMC descriptor table and pre-encoded SN76489 cue streams (22 unique used cues)</td><td>23,040 across three independent windows</td></tr>
+    <tr><td><code>$32–$33</code></td><td>Presentation code and tables on <code>$32</code>, boot sprite reconstruction code and recipes on <code>$33</code></td><td>15,360 across two independent windows</td></tr>
     <tr><td><code>$34</code></td><td>Writable state overflow, A/B save-under and damage ledgers</td><td>7,680</td></tr>
     <tr><td><code>$35–$37</code></td><td>Sparse sprite streams and packed Sno-Bee walkers on <code>$37</code></td><td>23,040 across three independent windows</td></tr>
     <tr><td><code>$39–$3B</code></td><td>Cold presentation assets</td><td>23,040 across three independent windows</td></tr>
@@ -105,9 +110,26 @@
   <h3 id="phase5-capacity">Phase 5 assembled budgets</h3>
   <p>The integrated Phase 5 ROM uses 8,082 of 8,192 resident bytes in <code>PAR6</code> (leaving 110 bytes), including the 477-byte three-voice player in <code>PAR6</code>, and 4,034 of 4,096 low-module bytes at <code>$0800</code> in <code>PAR0</code> (leaving 62 bytes). Mutable player state occupies 48 direct-page bytes at <code>$00CF–$00FE</code>, immediately above Phase 4 state. Physical pages <code>$25</code>, <code>$26</code> and <code>$27</code> are expanded directly by the 596-byte bootstrap into 4,150 / 4,154 / 4,151 of 7,680 bytes (12,455 expanded bytes total), storing the 256-byte descriptor table at <code>$25:$E000</code> and 22 unique pre-encoded SN76489 cue streams across 1,386 / 979 / 1,200 LZSS bytes (3,565 compressed bytes total in banks 2 and 3).</p>
   <p>The 65,536-byte cartridge allocates 596 / 14,836 / 11,867 / 12,892 readable bytes across banks 0–3, leaving 15,276 / 1,036 / 4,005 / 2,980 (23,297 readable ROM bytes free for Phase 6 presentation and later work). Segment hashes and destinations are recorded in <code>build/pengo-gmc-manifest.json</code> and verified in <code>build/phase5-verification.json</code>.</p>
+  <h3 id="phase6-capacity">Phase 6 Stage 2 assembled budgets</h3>
+  <table class="wiki-table">
+    <thead><tr><th>Owner</th><th>Used bytes</th><th>Limit</th><th>Free bytes</th></tr></thead>
+    <tbody>
+    <tr><td>Resident in PAR6</td><td>8,157</td><td>8,192</td><td>35</td></tr>
+    <tr><td>Low module at <code>$0800</code></td><td>4,082</td><td>4,096</td><td>14</td></tr>
+    <tr><td>Presentation state and fixed routines at <code>$1900–$1DFF</code></td><td>1,249</td><td>1,280</td><td>31</td></tr>
+    <tr><td>Native track player on PAR7 page <code>$0B</code></td><td>5,869</td><td>7,680</td><td>1,811</td></tr>
+    <tr><td>Cold recipes on PAR7 page <code>$1F</code></td><td>2,611</td><td>7,680</td><td>5,069</td></tr>
+    <tr><td>Aurora, event and logo routines and white menu font on PAR7 page <code>$20</code></td><td>5,527</td><td>7,680</td><td>2,153</td></tr>
+    <tr><td>Presentation dispatcher, painters and selected menu font on PAR7 page <code>$32</code></td><td>6,419</td><td>7,680</td><td>1,261</td></tr>
+    <tr><td>Boot sprite reconstruction on PAR7 page <code>$33</code></td><td>5,165</td><td>7,680</td><td>2,515</td></tr>
+    </tbody>
+  </table>
+  <p>The 65,536-byte cartridge with SHA-256 <code>5c309b71f6799c3dada0cb279f805a28dfd0979d50a39776d735c470e7c53558</code> uses 15,588 / 14,840 / 15,854 / 15,813 bytes in banks 0–3. Each bank exposes 15,872 loader-readable bytes, leaving 284 / 1,032 / 18 / 59 bytes free, or 1,393 bytes total. Pages <code>$01</code>, <code>$0D</code>, <code>$17</code> and <code>$36</code> each use the full 7,680-byte scoped allocation. The offline verifier measures the cartridge intervals, checks each loader source and destination, and compares both fixed RAM modules with their assembled bytes.</p>
+  <p>Track bytecode uses PAR5 pages <code>$0C–$0F</code> and <code>$1C</code>. Demo tile events use <code>$12–$13</code>, and title logo columns use <code>$14</code>. Boot reconstructs the palette-indexed sprites from neutral geometry on <code>$17–$18</code>. The menu, title, curtain and demos then use pages <code>$17–$1B</code> as a background cache, populated in 1,024-byte slices. The odd-act clear uses per-buffer actor underlays at <code>$F000–$F5FF</code> on page <code>$34</code>. Even intermissions clear old actor rectangles and repaint static decoration. The frame trampoline restores <code>PAR7=$3F</code> before audio service.</p>
+  <p>XRoar verified every boot-expanded sprite page against its expected hash. Attract and act-end fixtures checked black row 224, the <code>$ACA0–$ACAF</code> guards in both framebuffers, and zero missed commits or post-handoff <code>$FF40</code> writes. The attract and act-end cycle bounds peaked at 26,911 and 25,235 respectively against the 27,000-cycle ceiling. Physical CoCo 3 boot, video, keyboard and listening remain unverified. <a href="roadmap.html#phase6-startup">Stage 2 emulator evidence</a></p>
   <h3 id="gmc-audio-fixture">Scoped GMC audio fixture budget</h3>
-  <p>The generated test cartridge uses a 575-byte PAR6 resident, including a 420-byte audio player. Its 48 mutable bytes occupy <code>$00CF–$00FE</code> in PAR0. It uses zero bytes in the low module. The four-byte cue descriptors begin at <code>$E000</code> in page <code>$25</code>. Each records a physical page, a big-endian stream address and flags for looping, stop, voice family and priority. Lower priority numbers take precedence.</p>
-  <p>The loader expands <code>$25</code>, <code>$26</code> and <code>$27</code> directly while <code>TY=0</code>. They use 7,663 / 7,321 / 7,321 expanded bytes of their respective 7,680-byte windows and 1,056 / 878 / 878 compressed bytes in ROM banks 2 / 3 / 0. The 65,536-byte fixture ROM has 59,642 loader-readable bytes free. <a href="roadmap.html#gmc-audio-fixture">Fixture verification</a></p>
+  <p>The generated test cartridge uses a 721-byte PAR6 resident, including a 566-byte audio player. Its 48 mutable bytes occupy <code>$00CF–$00FE</code> in PAR0. It uses zero bytes in the low module. The four-byte cue descriptors begin at <code>$E000</code> in page <code>$25</code>. Each records a physical page, a big-endian stream address and flags for looping, stop, voice family and priority. Lower priority numbers take precedence.</p>
+  <p>The loader expands <code>$25</code>, <code>$26</code> and <code>$27</code> directly while <code>TY=0</code>. They use 7,679 / 7,321 / 7,321 expanded bytes of their respective 7,680-byte windows and 1,079 / 878 / 878 compressed bytes in ROM banks 2 / 3 / 0. Page <code>$25</code> has one expanded byte free. The 65,536-byte fixture ROM has 59,473 loader-readable bytes free. <a href="roadmap.html#gmc-audio-fixture">Fixture verification</a></p>
 
   <h2 id="guards">Fail-closed build and runtime gates</h2>
   <ul>

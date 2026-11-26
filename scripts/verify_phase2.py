@@ -15,7 +15,7 @@ import build_phase2_assets as assets
 import verify_phase1
 from build_gmc import BANK_BYTES, BUILD, ROOT, Cartridge, checked_payload, sha256, verify_lzss
 from gmc_lzss import compress, decompress
-from verify_coco_screens import grid, rgb
+from verify_coco_screens import tile_grid, rgb
 from verify_phase1 import (alias_fixture, expected_map, pages, read_state, require, symbols,
                            trace_records, verify_mame, xroar)
 
@@ -72,7 +72,11 @@ def rom_payloads(rom, manifest):
         page = segment["physical_page"]
         require(page not in payloads, f"duplicate physical owner {page:#x}")
         if "expanded_size" in segment:
-            raw = decompress(raw, segment["expanded_size"])
+            if segment.get('compression') == 'zx0-classic':
+                from gmc_zx0 import decompress as unpack_boot
+                raw = unpack_boot(raw, segment['expanded_size'])
+            else:
+                raw = decompress(raw, segment["expanded_size"])
             require(sha256(raw) == segment["expanded_sha256"], f"expanded page {page:#x} digest mismatch")
         checked_payload(f"page {page:#x}", raw, 8192 if page == 0x3E else 7680)
         payloads[page] = raw
@@ -210,7 +214,8 @@ def cold_references(payloads, screens):
     layout.SPRITE_ATLAS = Image.open(ROOT / "assets/coco/sprites_all_colors.png")
     layout.AURORA_ATLAS = Image.open(ROOT / "assets/coco/aurora.png")
     references = {}
-    require(set(screens) == set(layout.NAMES), "missing static CoCo screen recipes")
+    expected_names = {name for group in assets.SCREEN_GROUPS.values() for name in group}
+    require(set(screens) == expected_names, "missing static CoCo screen recipes")
     for name, record in screens.items():
         page = payloads[record["page"]]
         address, size = record["address"], record["recipe_bytes"]
@@ -218,7 +223,7 @@ def cold_references(payloads, screens):
                 f"{name}: recipe compressed byte count differs")
         palette, pixels = assets.decode_screen(page, address, size)
         tmx = ET.parse(ROOT / f"tiled/coco-{name}.tmx").getroot()
-        layers = [(layer.get("name"), grid(layer)) for layer in tmx.findall("layer") if layer.get("visible") != "0"]
+        layers = [(layer.get("name"), tile_grid(layer)) for layer in tmx.findall("layer") if layer.get("visible") != "0"]
         source = layout.render(layers, [])
         colors = [rgb(code) for code in palette]
         reference = bytes(colors.index(color) for color in source.getdata())

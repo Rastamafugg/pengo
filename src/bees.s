@@ -164,7 +164,7 @@ bee_at_alignment
         cmpa #BEE_FLEE
         beq bee_flee_direction
         ldd ROUND_TICKS
-        cmpd #7200
+        cmpd #ROUND_HURRY_TICKS
         bhs bee_start_flee
         lda BEES_ALIVE
         cmpa #2

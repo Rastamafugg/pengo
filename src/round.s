@@ -1,4 +1,7 @@
 round_new_game
+        ifdef PHASE6
+        jmp P6_INIT_GAME_VEC
+        else
         lda #1
         sta ACT_NUMBER
         lda #3
@@ -7,6 +10,7 @@ round_new_game
         bsr round_configure
         jsr maze_generate
         bra round_reveal_start
+        endc
 
 round_configure
         lda ACT_NUMBER
@@ -19,6 +23,10 @@ round_configure
         sta BEES_ALIVE
         sta RESERVE_EGGS
         ldd 1,x
+        ifdef PHASE6
+        incb
+        subb OPT_DIFFICULTY
+        endc
         std BEE_LIMIT
         ldx #BEES
 round_discard_actors
@@ -45,7 +53,11 @@ round_reveal_start
         sta PLAYER_DIR
         lda #ROUND_REVEAL
         sta ROUND_MODE
+        ifdef PHASE6
+        lda #161
+        else
         lda #128
+        endc
         sta ROUND_DELAY
         sta REVEAL_TICKS
         ifdef PHASE5
@@ -70,8 +82,18 @@ round_dispatch
 
 round_reveal
         bsr round_egg_pulse
+        ifdef PHASE6
+        tst ROUND_DELAY
+        beq round_reveal_audio
         dec ROUND_DELAY
         bne round_wait
+round_reveal_audio
+        tst AUDIO_SLOTS
+        bne round_wait
+        else
+        dec ROUND_DELAY
+        bne round_wait
+        endc
         clr ROUND_MODE
         ifdef PHASE5
         lda #MUSIC_GAMEPLAY|AUDIO_MUSIC_FORCE
@@ -133,7 +155,11 @@ round_egg_next
 round_start_death
         lda #ROUND_DEATH
         sta ROUND_MODE
+        ifdef PHASE6
+        lda #161
+        else
         lda #70
+        endc
         sta ROUND_DELAY
         lda #MUSIC_DEATH
         sta AUDIO_PENDING_MUSIC
@@ -146,12 +172,25 @@ round_death
         jsr bonus_update
         jsr slide_update
         clr BONUS_STUN
+        ifdef PHASE6
+        tst ROUND_DELAY
+        beq round_death_audio
+        dec ROUND_DELAY
+        bne round_wait
+round_death_audio
+        tst AUDIO_SLOTS
+        bne round_wait
+        tst SLIDE_KIND
+        beq round_death_settled
+        rts
+        else
         dec ROUND_DELAY
         bne round_wait
         tst SLIDE_KIND
         beq round_death_settled
         inc ROUND_DELAY
         rts
+        endc
 round_death_settled
         clr POPUP_TICKS
         ldx #BEES
@@ -166,6 +205,9 @@ round_reset_bees
         lda #DIR_DOWN
         sta PLAYER_DIR
         clr PLAYER_PUSH
+        ifdef PHASE6
+        jmp P6_ENTER_READY_VEC
+        else
         lda #ROUND_RETRY
         sta ROUND_MODE
         lda #54
@@ -173,16 +215,31 @@ round_reset_bees
         lda #MUSIC_READY
         sta AUDIO_PENDING_MUSIC
         rts
+        endc
 round_game_over
         lda #ROUND_OVER
         sta ROUND_MODE
+        ifdef PHASE6
+        lda #120
+        sta ROUND_DELAY
+        endc
         lda #MUSIC_GAME_OVER
         sta AUDIO_PENDING_MUSIC
         rts
 
 round_retry
+        ifdef PHASE6
+        tst ROUND_DELAY
+        beq round_retry_audio
         dec ROUND_DELAY
         lbne round_wait
+round_retry_audio
+        tst AUDIO_SLOTS
+        lbne round_wait
+        else
+        dec ROUND_DELAY
+        lbne round_wait
+        endc
         clr ROUND_MODE
         ifdef PHASE5
         lda #MUSIC_GAMEPLAY|AUDIO_MUSIC_FORCE
@@ -237,7 +294,11 @@ round_spawn_cells
 round_start_clear
         lda #ROUND_CLEAR
         sta ROUND_MODE
+        ifdef PHASE6
+        lda #209
+        else
         lda #100
+        endc
         sta ROUND_DELAY
         lda #MUSIC_CLEAR
         sta AUDIO_PENDING_MUSIC
@@ -255,11 +316,15 @@ round_bonus_band
 round_bonus_found
         ldd 1,x
         std CLEAR_AWARD
+        ifdef PHASE6
+        rts
+        else
         ifdef PHASE5
         lda #SFX_A_BONUS
         sta AUDIO_PENDING_SFX_A
         endc
         jmp score_add
+        endc
 round_bonus
         fdb 1200
         fcb $00,$50,$00
@@ -279,6 +344,16 @@ round_clear
         beq round_clear_delay
         dec POPUP_TICKS
 round_clear_delay
+        ifdef PHASE6
+        tst ROUND_DELAY
+        beq round_clear_audio
+        dec ROUND_DELAY
+        bne round_spawn_done
+round_clear_audio
+        tst AUDIO_SLOTS
+        bne round_spawn_done
+        jmp P6_ENTER_TALLY_VEC
+        else
         dec ROUND_DELAY
         bne round_spawn_done
         inc ACT_NUMBER
@@ -288,7 +363,11 @@ round_clear_delay
         lda #1
         sta ACT_NUMBER
         bra round_begin_refresh
+        endc
 round_over
+        ifdef PHASE6
+        jmp P6_ENTER_OVER_VEC
+        else
         tst INPUT_PUSH_EDGE
         beq round_spawn_done
         lda #1
@@ -301,6 +380,7 @@ round_over
         clr SCORE_1P+2
         jsr state_scope
         jsr score_render
+        endc
 round_begin_refresh
         lbsr round_configure
         jsr maze_begin
@@ -324,6 +404,11 @@ round_generate_done
         clr REFRESH_CELL
         rts
 round_refresh
+        ifdef PHASE6
+        lda REFRESH_CELL
+        cmpa #GRID_SIZE
+        bhs round_refresh_done
+        endc
         lda #8
         sta ROUND_DELAY
 round_refresh_next
@@ -337,6 +422,10 @@ round_refresh_next
         bne round_refresh_next
         rts
 round_refresh_done
+        ifdef PHASE6
+        tst AUDIO_SLOTS
+        lbne round_wait
+        endc
         lda ACT_NUMBER
         deca
         jsr stage_gameplay_palette
@@ -373,9 +462,15 @@ round_hud_compare_over
         beq round_hud_done
         sta OVER_HUD_CACHE
         ldy #round_over_label
+        ifdef PHASE6
+        ldb #12*7
+        bsr round_hud_over_row
+        ldb #13*7
+        else
         ldb #11*7
         bsr round_hud_over_row
         ldb #12*7
+        endc
         bsr round_hud_over_row
 round_hud_done
         jmp core_scope

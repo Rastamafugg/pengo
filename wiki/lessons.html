@@ -46,6 +46,7 @@
 <li>Drive each track from fixed PAR6 and keep its cursor, wait counter and tone state in fixed PAR0. Restore <code>PAR7=$3F</code> before mixing the voices. The audio pages <code>$25–$27</code> load directly below the ROM-selected physical range and outside the boot staging and framebuffer allocations.</li>
 <li>Decode music into its own tone and attenuation state on every active tick. Choose the final voice owner after decoding all three tracks so an ending effect restores the current music values in that same tick. Compare with the last programmed PSG state before sending changed values.</li>
 <li>Bound each stream to one change per owned voice between waits. A looping stream ends after a positive wait so its end marker can return directly to the first command without an extra service tick. Verify this transition against PSG writes in a trace. <a href="roadmap.html#gmc-audio-fixture">Fixture results</a></li>
+<li>For a finite cue that owns its track until completion, keep servicing audio once per frame and gate the transition on the track's <code>AS_PAGE</code> byte. The decoder clears that byte when it reaches the end marker. Check it after the request has been serviced. Stops also clear the byte, and another accepted request can replace the cue, so a completion gate must control those requests.</li>
 </ul>
 <h2>Phase 5 integrated GMC audio</h2>
 <ul>

@@ -9,6 +9,7 @@ from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw
 
@@ -16,7 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'assets/coco/screens'
 H,V,D=0x80000000,0x40000000,0x20000000
 BASE_MASK=0x0fffffff
-NAMES=['attract-thanks','attract-title','attract-curtain','attract-demo','gameplay-start','gameplay','player-ready',
+NAMES=['attract-menu','attract-thanks','attract-title','attract-curtain','attract-demo','gameplay-start','gameplay','player-ready',
        'credit-start','highscore-entry',*[f'intermission-act-{act}' for act in (2,4,6,8,10,12,14,16)]]
 INTERMISSION_NAMES={f'intermission-act-{act}' for act in (2,4,6,8,10,12,14,16)}
 CREDIT_ROWS=[(row,row) for row in range(28)]
@@ -25,7 +26,8 @@ INTERMISSION_ROWS=[(0,0),(1,1),(2,2),(5,4),(8,6),(10,8),(12,10),(14,12),(16,14),
                    (19,18),(20,19),(21,20),(22,21),(35,27)]
 
 def source(name):
-    root=ET.parse(ROOT/f'tiled/{name}.tmx').getroot()
+    source_name='attract-title' if name=='attract-menu' else name
+    root=ET.parse(ROOT/f'tiled/{source_name}.tmx').getroot()
     flat=[int(x) for x in root.find('layer/data').text.replace('\n','').split(',')]
     return [flat[y*28:(y+1)*28] for y in range(36)], [dict(o.attrib) for o in root.findall('objectgroup/object')]
 
@@ -137,8 +139,9 @@ def centered(name,src,objects):
     else:
         copy_rect(hud,src,0,1,28,2,6,1)
         copy_rect(hud,src,0,35,28,1,6,27)
-        copy_rect(content,src,0,19,28,1,6,11)
-        copy_rect(content,src,0,21,28,1,6,14)
+        overlay_x=3 if name=='player-ready' else 6
+        copy_rect(content,src,0,19,28,1,overlay_x,11)
+        copy_rect(content,src,0,21,28,1,overlay_x,14)
     return [('Centred main content',content),('Arcade status',hud)],actors,dict(
         strategy='Unscaled main content centred; vertical spacing tightened',content_box=[48,0,224,224],black_side_margins=48)
 
@@ -263,7 +266,8 @@ def main():
     contact=Image.new('RGB',(contact_columns*320,contact_rows*contact_cell_height),(24,24,24));draw=ImageDraw.Draw(contact)
     for index,name in enumerate(NAMES):
         src,objects=source(name)
-        if name in ['attract-demo','gameplay-start','gameplay']:layers,actors,meta=maze(src,objects)
+        if name=='attract-menu':layers,actors,meta=centered('attract-title',src,objects)
+        elif name in ['attract-demo','gameplay-start','gameplay']:layers,actors,meta=maze(src,objects)
         elif name=='attract-curtain':layers,actors,meta=landscape(src,objects)
         elif name=='credit-start':layers,actors,meta=credited_start(src,objects)
         elif name=='highscore-entry':layers,actors,meta=highscore_entry(src)
@@ -282,6 +286,7 @@ def main():
         draw.text((x+8,y+4),name,fill='white');contact.paste(im,(x,y+24))
     contact.save(OUT/'overview.png')
     (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-    print(f'Created {len(NAMES)} 320x225 CoCo maps, previews, 4bpp frames and palettes')
+    from build_coco_layered_maps import run as build_layered_maps
+    build_layered_maps(sys.modules[__name__])
 
 if __name__=='__main__':main()

@@ -24,7 +24,11 @@ SAM_ALLRAM           equ $FFDF
 IRQ_VECTOR           equ $FEF7
 VBORD_IRQ            equ $08
 INIT0_NATIVE         equ $6C
+        ifdef CUE_PRESENTATION
+STACK_TOP            equ $07FE
+        else
 STACK_TOP            equ $1FFE
+        endc
 LOADER_RAM           equ $0300
 FB_BASE              equ $2000
 FB_BLACK_ROW         equ $AC00
@@ -179,6 +183,60 @@ STRIP_NEW_ODD        equ $CC
 POPUP_DELAY          equ $CD
 PHASE4_STATE_END     equ $CE
 
+        ifdef PHASE6
+BONUS_PHASE          equ $08
+PHASE6_TMP           equ $09
+PHASE6_PTR           equ $0A
+PHASE6_PTR2          equ $0C
+PHASE6_WORK          equ $0E
+PHASE6_WORK2         equ $0F
+P6_TRACK_STATE       equ $1860
+P6_TRACK_OUT         equ $183E
+P6_TRACK_POINTERS    equ $1840
+P6_TRACK_LENGTH      equ $184C
+P6_TRACK_POSES       equ $184E
+P6_TRACK_RENDER      equ $1850
+P6_TRACK_DECOR       equ $1851
+P6_TRACK_TIME        equ $1853
+P6_CACHE_SLICE       equ $1855
+P6_TRACK_SCENE       equ $1856
+P6_AURORA_CURSOR     equ $1857
+P6_EVENT_A           equ $18C0
+P6_EVENT_B           equ $18C3
+P6_EVENT_PAGE        equ $18C6
+P6_EVENT_PTR         equ $18C7
+P6_EVENT_COUNT       equ $18C9
+P6_EVENT_TILE        equ $18CA
+P6_EVENT_FB_PAGE     equ $18CC
+P6_EVENT_PATTERN     equ $18D0
+P6_EVENT_BOX         equ $18D2
+P6_EVENT_MASK        equ $18D4
+P6_EVENT_QUARTER     equ $18D5
+P6_EVENT_PENDING     equ $18D6
+P6_EVENT_BUDGET      equ $18D7
+P6_EVENT_WRITES      equ $18D8
+P6_LOGO_A            equ $18D9
+P6_LOGO_B            equ $18DA
+ROUND_PRESENTATION_BASE equ 8
+MUSIC_START          equ 0
+MUSIC_INTERMISSION   equ 7
+MUSIC_RANKING        equ 9
+P6_CODE_PAGE         equ $32
+P6_SPRITE_PAGE       equ $33
+P6_LOW_BASE          equ $1900
+P6_LOW_LIMIT         equ $1E00
+P6_FRAME_STEP_VEC    equ $1900
+P6_INPUT_SCAN_VEC    equ $1903
+P6_INIT_GAME_VEC     equ $1906
+P6_ENTER_READY_VEC   equ $1909
+P6_ENTER_TALLY_VEC   equ $190C
+P6_ENTER_OVER_VEC    equ $190F
+P6_BOOT_TITLE_VEC    equ $1912
+OPT_DIFFICULTY       equ $1915
+OPT_EXTRA_LIFE       equ $1916
+KEY_BIND             equ $1917
+        endc
+
 BEES                 equ $03B0
 ACTOR_POSITIONS      equ $0668
 HUD_GLYPH_TILES      equ $0680
@@ -218,6 +276,7 @@ MUSIC_CLEAR          equ 4
 MUSIC_DEATH          equ 5
 MUSIC_GAME_OVER      equ 6
 MUSIC_GAMEPLAY       equ 8
+ROUND_HURRY_TICKS    equ 7200
 AUDIO_MUSIC_FORCE    equ $80
 SFX_A_BONUS          equ 1
 SFX_A_BREAK          equ 2

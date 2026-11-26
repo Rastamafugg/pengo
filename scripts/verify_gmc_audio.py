@@ -44,6 +44,8 @@ def fixture_cues():
         6: synth(b"\x00", MUSIC, 15, stop=True),
         7: synth(b"\x00", EFFECT_B, 15, stop=True),
         8: synth(tone(0, 0x221, 2) + b"\x02\x01\x1e\x01\x02\x01\x00", MUSIC, 1),
+        9: synth(tone(1, 0x234, 4) + b"\x02\xff\x02\x02\x00", EFFECT_A, 5),
+        10: synth(tone(1, 0x165, 6) + b"\x02\x01\x00", EFFECT_A, 4),
     }
     for family in (MUSIC, EFFECT_A, EFFECT_B):
         voices = range(3) if family == MUSIC else (family,)
@@ -133,11 +135,16 @@ def verify_xroar(binary, rom, boot, run, raw_pages):
     options = tuple(arg for port in ports for arg in ("-trap", f"write={port:#x}", "-trap-trace-n", "1"))
     options += ("-trap", f"pc={handoff:#x}", "-trap-trace-n", "1",
                 "-trap", f"write={run['FIXTURE_TICKS']:#x}", "-trap-trace-n", "1")
+    long_cue_start = 589
+    long_cue_release = 846
+    next_cue_start = 847
+    tick_count = 849
     requests = {
         0: (0, 255, 255), 1: (255, 1, 2), 2: (255, 3, 5), 3: (255, 4, 255),
         577: (255, 1, 2), 579: (255, 255, 2), 580: (255, 255, 7),
         581: (63, 64, 255), 582: (45, 46, 47), 584: (8, 255, 255),
         587: (0, 255, 255), 588: (6, 255, 255),
+        long_cue_start: (255, 9, 255), next_cue_start: (255, 10, 255),
     }
     with platform.xroar(binary, rom, "fixture", options, phase=5) as (remote, log):
         remote.point(run["fixture_tick"])
@@ -154,15 +161,37 @@ def verify_xroar(binary, rom, boot, run, raw_pages):
         remote.point(0xFF40, kind=2)
         remote.point(run["fixture_tick"], False)
         remote.point(run["fixture_break"])
-        for tick in range(589):
+        slot = run["AUDIO_SLOTS"] + run["AUDIO_SLOT_BYTES"]
+        wait_offset = run["AS_WAIT"]
+        slot_wait_at_boundaries = {}
+        slot_page_at_boundaries = {}
+        active_slot_ticks = 0
+        expected_waits = {long_cue_start: 255, 843: 1, 844: 2, 845: 1,
+                          long_cue_release: 0, next_cue_start: 1, 848: 0}
+        for tick in range(tick_count):
             if tick in requests:
                 remote.write(run["FIXTURE_CUES"], bytes(requests[tick]))
             if tick in (578, 583):
                 remote.write(run["FIXTURE_STOP"], b"\x01")
             remote.stop_at(run["fixture_break"])
-            if tick in (0, 2, 576, 582, 588):
+            if tick >= long_cue_start:
+                slot_page = remote.read(slot + run["AS_PAGE"], 1)[0]
+                long_cue_expected = tick < long_cue_release
+                expected_active = long_cue_expected or tick == next_cue_start
+                platform.require(bool(slot_page) == expected_active,
+                                 f"effect A at tick {tick}: page {slot_page:#04x}, expected active={expected_active}")
+                active_slot_ticks += long_cue_expected and bool(slot_page)
+                if tick in expected_waits:
+                    slot_page_at_boundaries[tick] = slot_page
+                    wait = remote.read(slot + wait_offset, 1)[0]
+                    platform.require(wait == expected_waits[tick],
+                                     f"long cue wait at tick {tick}: {wait}, expected {expected_waits[tick]}")
+                    slot_wait_at_boundaries[tick] = wait
+            if tick in (0, 2, 576, 582, 588) or tick in expected_waits:
                 platform.require(platform.pages(remote)[7] == 0x3F, f"PAR7 leaked at tick {tick}")
-        platform.require(remote.read(run["FIXTURE_TICKS"], 2) == (589).to_bytes(2, "big"), "tick count")
+        platform.require(remote.read(run["FIXTURE_TICKS"], 2) == tick_count.to_bytes(2, "big"), "tick count")
+        platform.require(active_slot_ticks == 257,
+                         f"long cue active for {active_slot_ticks} service ticks, expected 257")
 
     startup = []
     tick_writes = []
@@ -192,7 +221,8 @@ def verify_xroar(binary, rom, boot, run, raw_pages):
         578: MUTE, 579: [0xC3, 0x0A, 0xD1], 580: [0xDF],
         582: [0x8C, 0x36, 0x98, 0xAD, 0x36, 0xB9, 0xCE, 0x36, 0xDA],
         583: MUTE, 584: [0x81, 0x22, 0x92], 585: [0x9F],
-        588: MUTE[:3],
+        588: MUTE[:3], long_cue_start: [0xA4, 0x23, 0xB4], long_cue_release: [0xBF],
+        next_cue_start: [0xA5, 0x16, 0xB6], 848: [0xBF],
     }
     expected[576] = expected[587] = expected[0]
     routing = [("b7ff41", value) for value in MUTE]
@@ -203,7 +233,7 @@ def verify_xroar(binary, rom, boot, run, raw_pages):
     route = [("b7ff01", 0x34), ("b7ff23", 0x34), ("b7ff03", 0x3C),
              *routing, ("b7ff23", 0x3C), *routing]
     platform.require(startup[routing_start:routing_start + len(route)] == route, f"cold sound routing: {startup}")
-    platform.require(len(tick_writes) == 589, f"trace expected 589 ticks, found {len(tick_writes)}")
+    platform.require(len(tick_writes) == tick_count, f"trace expected {tick_count} ticks, found {len(tick_writes)}")
     actual_boot = tick_writes[0][:12]
     platform.require(actual_boot == MUTE * 3, f"bootstrap and resident mute writes: {actual_boot}")
     tick_writes[0] = tick_writes[0][12:]
@@ -211,6 +241,12 @@ def verify_xroar(binary, rom, boot, run, raw_pages):
         platform.require(actual == expected.get(tick, []), f"tick {tick}: PSG writes {actual}, expected {expected.get(tick, [])}")
     platform.require(min(spacing) >= 32, f"short PSG inter-write trace spacing: {min(spacing)}")
     return dict(verified_ticks=len(tick_writes), psg_writes={tick: tick_writes[tick] for tick in expected},
+                finite_wait_chain=dict(start_tick=long_cue_start, chained_waits=[255, 2],
+                                       active_after_service_ticks=active_slot_ticks, release_tick=long_cue_release,
+                                       next_cue_tick=next_cue_start, next_cue_priority=4,
+                                       slot_address=slot, slot_wait_offset=wait_offset,
+                                       page_at_boundaries=slot_page_at_boundaries,
+                                       wait_at_boundaries=slot_wait_at_boundaries),
                 minimum_write_event_ticks=min(spacing), boot_bank_writes=6, post_handoff_bank_writes=0,
                 cold_boot_mutes=3, default_par7=0x3F)
 

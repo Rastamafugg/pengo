@@ -112,9 +112,30 @@ audio_release_b
         ifdef PHASE5
 audio_service
         lda <AUDIO_SLOTS+AS_PAGE
-        beq audio_svc_eff_a
+        lbeq audio_svc_eff_a
         tst <AUDIO_SLOTS+AS_WAIT
         beq audio_music_decode
+        ifdef PHASE6
+        tst <AUDIO_SLOTS+AS_FLAGS
+        bpl audio_music_wait_tick
+        ldd <ROUND_TICKS
+        cmpd #ROUND_HURRY_TICKS
+        bhs audio_music_full_rate
+        ldx #BEES
+audio_music_flee_check
+        lda BEE_MODE,x
+        cmpa #BEE_FLEE
+        beq audio_music_full_rate
+        leax BEE_BYTES,x
+        cmpx #BEES+4*BEE_BYTES
+        blo audio_music_flee_check
+        ldb <FRAMES+1
+        bitb #1
+        beq audio_svc_eff_a
+audio_music_full_rate
+        lda <AUDIO_SLOTS+AS_PAGE
+audio_music_wait_tick
+        endc
         dec <AUDIO_SLOTS+AS_WAIT
         bne audio_svc_eff_a
 audio_music_decode

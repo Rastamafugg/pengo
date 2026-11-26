@@ -16,6 +16,18 @@ game_clear_actors
         ldd #MAZE_DEFAULT_SEED
         std MAZE_SEED
 phase3_seed_ready
+        ifdef PHASE6
+        clr BONUS_PHASE
+        lbsr cache_hud_numerals
+        lda #BLOCK_ICE
+        ldy #ODD_ICE_TILE
+        lbsr cache_odd_block
+        lda #BLOCK_DIAMOND
+        ldy #ODD_DIAMOND_TILE
+        lbsr cache_odd_block
+        lbsr P6_INIT_GAME_VEC
+        lbra P6_BOOT_TITLE_VEC
+        endc
         ifdef PHASE4
         lbsr round_new_game
         else
@@ -495,7 +507,7 @@ bonus_horizontal_column
         bra bonus_horizontal_column
 bonus_horizontal_test
         cmpa #13
-        bhs bonus_done
+        lbhs bonus_done
         lda BONUS_CELLS
         cmpa #15
         blo bonus_wall
@@ -516,9 +528,16 @@ bonus_award
         endc
         lda BONUS_CELLS+1
         sta POPUP_CELL
+        ifdef PHASE6
+        clr BONUS_PHASE
+        lda #121
+        sta POPUP_TICKS
+        sta BONUS_TICKS
+        else
         lda #48
         sta POPUP_TICKS
         sta BONUS_TICKS
+        endc
         ifdef PHASE4
         lda #2
         sta POPUP_DELAY
@@ -531,6 +550,9 @@ bonus_award
         puls x
         lbra score_add
 bonus_cancel
+        ifdef PHASE6
+        clr BONUS_PHASE
+        endc
         tst BONUS_TICKS
         beq bonus_done
         clr BONUS_TICKS
@@ -540,6 +562,26 @@ bonus_cancel
         endc
         bra bonus_dirty
 bonus_update
+        ifdef PHASE6
+        tst BONUS_PHASE
+        beq bonus_update_flash
+        tst AUDIO_SLOTS+2*AUDIO_SLOT_BYTES
+        lbne bonus_done
+        clr BONUS_PHASE
+        ldb #SFX_B_STOP
+        stb AUDIO_PENDING_SFX_B
+        bra bonus_dirty
+bonus_update_flash
+        tst BONUS_TICKS
+        beq bonus_done
+        dec BONUS_TICKS
+        lda BONUS_TICKS
+        bne bonus_flash_check
+        inc BONUS_PHASE
+        ldb #SFX_B_DIAMOND
+        stb AUDIO_PENDING_SFX_B
+        bra bonus_flash_check
+        else
         tst BONUS_TICKS
         beq bonus_done
         dec BONUS_TICKS
@@ -555,8 +597,9 @@ bonus_cue_count
         ldb #SFX_B_DIAMOND
 bonus_cue_store
         stb AUDIO_PENDING_SFX_B
-bonus_flash_check
         endc
+        endc
+bonus_flash_check
         anda #7
         cmpa #7
         beq bonus_dirty
@@ -598,7 +641,17 @@ score_compare
         tst EXTRA_LIFE
         bne score_high_compare
         lda SCORE_1P
+        ifdef PHASE6
+        ldb #3
+        tst OPT_EXTRA_LIFE
+        beq score_extra_thresh
+        ldb #5
+score_extra_thresh
+        pshs b
+        cmpa ,s+
+        else
         cmpa #3
+        endc
         blo score_high_compare
         inc EXTRA_LIFE
         inc LIVES
@@ -796,6 +849,11 @@ hud_labels
         ifndef PHASE4
         fcb 10*7,GLYPH_2,6,GLYPH_P,6,$FF
         fcb 11*7,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,$FF
+        else
+        ifdef PHASE6
+        fcb 10*7,GLYPH_2,6,GLYPH_P,6,$FF
+        fcb 11*7,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,GLYPH_0,3,$FF
+        endc
         endc
         fcb 14*7,GLYPH_L,6,GLYPH_I,6,GLYPH_V,6,GLYPH_E,6,GLYPH_S,6,$FF
         fcb 16*7,GLYPH_3,3,$FF

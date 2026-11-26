@@ -145,6 +145,9 @@ phase4_loop
         ifdef PHASE5
 phase5_loop
         endc
+        ifdef PHASE6
+phase6_loop
+        endc
 phase3_loop
         else
         ifdef PHASE2
@@ -161,10 +164,19 @@ calibration_start
 calibration_end
         ifdef PHASE3
 game_active_start
+        ifdef PHASE6
+        lda ROUND_MODE
+        cmpa #ROUND_PRESENTATION_BASE
+        blo game_active_play
+        lbsr P6_FRAME_STEP_VEC
+        bra game_active_audio
+game_active_play
+        endc
         lbsr game_step
         ifdef PHASE5
         lbsr frame_compose
         lbsr frame_publish
+game_active_audio
         lbsr game_audio_step
 frame_render_end
         else
@@ -242,6 +254,11 @@ vbord_irq
 vbord_pending
         tst FB_RENDER_PENDING
         beq vbord_missed
+        ifdef PHASE6
+        lda FB_RENDER_PENDING
+        cmpa #2
+        beq vbord_clear_pending
+        endc
         lda #FB_A_VOFF
         tst FB_BACK_ID
         beq vbord_offset_write
@@ -271,6 +288,7 @@ vbord_owners
         lda #FB_B_PAGE
 vbord_map
         bsr map_back
+vbord_clear_pending
         clr FB_RENDER_PENDING
         ldd FB_COMMIT_SEQ
         addd #1
@@ -342,6 +360,37 @@ game_audio_run
         include "pengo-phase2-assets.inc"
         endc
         ifdef PHASE4
+        ifdef PHASE6
+; Fully visible presentation sprites avoid a clipping test for every packet.
+; The fixed low bridge proves the complete 16-row rectangle is in bounds.
+p6_sparse_fast
+        ldy #p6_fast_runs
+p6_sparse_fast_next
+        ldd ,u++
+        abx
+        bmi p6_sparse_fast_mask
+        lsla
+        jmp [a,y]
+p6_sparse_fast_mask
+        lsra
+        bcs p6_sparse_fast_low
+        lsra
+        bcc p6_sparse_fast_next
+        lda ,x
+        anda #$F0
+        bra p6_sparse_fast_store
+p6_sparse_fast_low
+        lda ,x
+        anda #$0F
+p6_sparse_fast_store
+        ora ,u+
+        sta ,x+
+        bra p6_sparse_fast_next
+p6_sparse_fast_done
+        lda #P6_CODE_PAGE
+        sta GIME_PAR+7
+        rts
+        endc
 resident_end
         org $0800
 low_module_start
@@ -349,6 +398,40 @@ low_module_start
         include "round.s"
 fast_pengo_walks
         includebin "pengo-opaque-walks.bin"
+        ifdef PHASE6
+p6_fast_runs
+        fdb p6_sparse_fast_done,p6_fast_1,p6_fast_2,p6_fast_3,p6_fast_4
+        fdb p6_fast_5,p6_fast_6,p6_fast_7,p6_fast_8
+p6_fast_7
+        lda ,u+
+        sta ,x+
+        bra p6_fast_6
+p6_fast_5
+        lda ,u+
+        sta ,x+
+        bra p6_fast_4
+p6_fast_3
+        lda ,u+
+        sta ,x+
+        bra p6_fast_2
+p6_fast_8
+        ldd ,u++
+        std ,x++
+p6_fast_6
+        ldd ,u++
+        std ,x++
+p6_fast_4
+        ldd ,u++
+        std ,x++
+p6_fast_2
+        ldd ,u++
+        std ,x++
+        jmp p6_sparse_fast_next
+p6_fast_1
+        lda ,u+
+        sta ,x+
+        jmp p6_sparse_fast_next
+        endc
         align 2
 low_module_end
         endc

@@ -118,10 +118,19 @@ cold_clear_owner
         leax OWNER_SIZE,u
         stx OWNER
         tfr u,y
+        ifdef PHASE6
+        ldd #0
+cold_clear_words
+        std ,y++
+        std ,y++
+        cmpy OWNER
+        blo cold_clear_words
+        else
 cold_clear_byte
         clr ,y+
         cmpy OWNER
         blo cold_clear_byte
+        endc
         ifdef PHASE4
         inc SCORE_DIRTY,u
         endc

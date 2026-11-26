@@ -1,4 +1,7 @@
 input_scan
+        ifdef PHASE6
+        lbra P6_INPUT_SCAN_VEC
+        else
         clr INPUT_PHYSICAL
         ldx #key_matrix
 input_column
@@ -62,3 +65,4 @@ key_matrix
         fcb $F7,KEY_UP,$EF,KEY_DOWN,$DF,KEY_LEFT,$BF,KEY_RIGHT
         fcb $7F,KEY_PUSH,$FB,KEY_PUSH
 key_matrix_end
+        endc

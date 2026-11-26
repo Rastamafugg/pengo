@@ -6,13 +6,28 @@ This checkout uses LadyBug's layout: `src/`, `scripts/`, `assets/arcade/`, `tile
 generated `build/`, and an HTML `wiki/`.
 
 Run `bash scripts/build.sh game-run` in Ubuntu WSL, or `./pengo.ps1 game-run`
-from Windows, to build and launch the 512 KiB CoCo 3 game in XRoar. Use the arrow
-keys to walk, Space or Z to push, and Space or Enter to restart at Game Over.
-Title/options, even-act intermissions and ranking are not yet active.
+from Windows, to build and launch the GMC cartridge in XRoar with 512 KiB of
+emulated CoCo 3 RAM. Select **1ST START** on the credit-start main screen with Space or Enter.
+The default controls are the arrow keys to walk and Space or Z to push.
+**O** opens Options directly for difficulty, extra-life, and keybinding settings.
+Run `bash scripts/build.sh verify-phase6` for the Phase 6 emulator suite.
 Run `bash scripts/build.sh verify-phase5` for the integrated audio, gameplay,
 cycle, MAME and legacy regression gates (`verify-phase1` through `verify-phase4`,
 `verify-gmc-audio`, `verify_assets.py`, `verify_coco_screens.py` and `smoke_tester.py`).
 The generated game is `build/pengo.rom`.
+
+## Signal Beacon presentation
+
+Signal Beacon is a standalone 320×192 CoCo 3 GMC cartridge with an original
+illustration and two authored cues. It boots into **Tuning**. When the opening
+cue finishes, **Signal Locked** lights up and the confirmation cue starts on
+the next video frame. Press **Space** when **Space to Replay** lights up.
+
+Run `./pengo.ps1 cue-presentation-run` on Windows or
+`bash scripts/build.sh cue-presentation-run` in Ubuntu WSL. To build and
+check the audio and display handoff in XRoar, run
+`bash scripts/build.sh cue-presentation --verify`. The ROM is
+`build/cue-presentation/signal-beacon.rom`.
 
 ## Delivered assets
 

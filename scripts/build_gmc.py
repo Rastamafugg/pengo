@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assemble and pack the 64 KiB Game Master Cartridge image."""
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -43,13 +44,15 @@ class Cartridge:
                                   size=len(data), sha256=sha256(data), **metadata))
 
 
-def assemble(name, source, mode=1):
-    binary = BUILD / f"pengo-{name}.bin"
+def assemble(name, source, mode=1, *, directory=None, definitions=()):
+    directory = BUILD if directory is None else directory
+    binary = directory / f"pengo-{name}.bin"
     subprocess.run([
         "lwasm", "-9", "--format=raw", f"--output={binary}", "--symbols",
-        f"--list={BUILD / f'pengo-{name}.lst'}", f"--map={BUILD / f'pengo-{name}.map'}",
+        f"--list={directory / f'pengo-{name}.lst'}", f"--map={directory / f'pengo-{name}.map'}",
         *(argument for phase in range(2, mode + 1) for argument in ("-D", f"PHASE{phase}=1")),
-        "-I", str(BUILD), "-I", str(ROOT / "src"), str(ROOT / "src" / source),
+        *(argument for definition in definitions for argument in ("-D", definition)),
+        "-I", str(directory), "-I", str(ROOT / "src"), str(ROOT / "src" / source),
     ], check=True, cwd=ROOT)
     return binary.read_bytes()
 
@@ -133,15 +136,61 @@ def verify_lzss(name, raw, packed):
         raise ValueError(f"{name}: invalid LZSS round-trip")
 
 
+def export_symbols_inc(map_path, out_path, exclude_names):
+    lines = []
+    for name, addr in re.findall(r"^Symbol: (\w+) .* = (\w+)$", map_path.read_text(), re.M):
+        if name in exclude_names:
+            continue
+        lines.append(f"{name} equ ${addr}")
+    out_path.write_text("\n".join(lines) + "\n")
+    return {name for name in re.findall(r"^Symbol: (\w+) .* = \w+$", map_path.read_text(), re.M)}
+
+
+def phase6_bank_assignment(placement, packed_streams, offsets):
+    """Place indivisible streams in the four remaining bank intervals."""
+    lengths = [len(packed_streams[name]) for name, *_ in placement]
+    banks = tuple(offsets)
+    total_after = [0] * (len(lengths) + 1)
+    for index in range(len(lengths) - 1, -1, -1):
+        total_after[index] = lengths[index] + total_after[index + 1]
+
+    @lru_cache(maxsize=None)
+    def assign(index, free):
+        if index == len(lengths):
+            return ()
+        if sum(size for size in free if size >= lengths[-1]) < total_after[index]:
+            return None
+        tried = set()
+        for slot in sorted(range(len(free)), key=free.__getitem__):
+            size = free[slot]
+            if size < lengths[index] or size in tried:
+                continue
+            tried.add(size)
+            remaining = (*free[:slot], size - lengths[index], *free[slot + 1:])
+            tail = assign(index + 1, remaining)
+            if tail is not None:
+                return (banks[slot], *tail)
+        return None
+
+    assignment = assign(0, tuple(READABLE - offsets[bank] for bank in banks))
+    if assignment is None:
+        raise ValueError("Phase 6 compressed streams exceed available cartridge bank intervals")
+    return {stream[0]: bank for stream, bank in zip(placement, assignment)}
+
+
 def phase_assets(mode):
-    from build_phase2_assets import bee_overlay_code, make_assets, packed_walkers, pengo_overlay_code
+    if mode >= 6:
+        from gmc_zx0 import compress as pack_boot, decompress as unpack_boot
+    else:
+        pack_boot, unpack_boot = compress, decompress
+    from build_phase2_assets import PRESENTATION_SCREEN_GROUPS, bee_overlay_code, make_assets, packed_walkers, pengo_overlay_code
 
     BUILD.mkdir(parents=True, exist_ok=True)
     rom_path = BUILD / "pengo.rom"
     manifest_path = BUILD / "pengo-gmc-manifest.json"
     for path in (rom_path, manifest_path, BUILD / f"phase{mode}-verification.json"):
         path.unlink(missing_ok=True)
-    pages, tables, asset_manifest = make_assets(fast_walkers=mode >= 4)
+    pages, tables, asset_manifest = make_assets(fast_walkers=mode >= 4, presentation_palettes=mode >= 6)
     expected_pages = {0x35, 0x36, 0x37, 0x39, 0x3A, 0x3B, 0x3F}
     if mode >= 4:
         (BUILD / "pengo-opaque-walks.bin").write_bytes(packed_walkers("pengo_walk_"))
@@ -159,7 +208,38 @@ def phase_assets(mode):
             raise ValueError("audio page ownership collides with graphics pages")
         pages.update(audio_pages)
         expected_pages.update(audio_pages)
-    if set(pages) != expected_pages:
+    sprite_meta = None
+    track_meta = None
+    if mode >= 6:
+        expected_pages.update(PRESENTATION_SCREEN_GROUPS)
+        from build_phase6_assets import compile_presentation_sprites
+        from build_phase6_polish import compile_polish
+        from build_phase6_tracks import NATIVE_SCENES, PLAYER_PAGE, compile_tracks
+        track_pages, track_inc, track_data, track_meta, track_sprites = compile_tracks(NATIVE_SCENES, native=True)
+        if (set(track_pages) | {PLAYER_PAGE}) & set(pages):
+            raise ValueError('Phase 6 track page ownership collides with existing pages')
+        pages.update(track_pages)
+        expected_pages.update((*track_pages, PLAYER_PAGE))
+        (BUILD / 'pengo-phase6-tracks.inc').write_text(track_inc)
+        (BUILD / 'pengo-phase6-tracks-data.inc').write_text(track_data)
+        polish_inc, polish_data, polish_meta = compile_polish()
+        from build_phase6_events import compile_events
+        event_pages, _, event_meta = compile_events()
+        if set(event_pages) & set(track_sprites):
+            raise ValueError("demo event pages overlap expanded sprites")
+        pages.update(event_pages)
+        expected_pages.update(event_pages)
+        (BUILD / "pengo-phase6-polish.inc").write_text(polish_inc)
+        (BUILD / "pengo-phase6-polish-data.inc").write_text(polish_data)
+        (BUILD / "pengo-phase6-polish.json").write_text(json.dumps(polish_meta, indent=2) + "\n")
+        sprite_page, sprite_inc, key_inc, sprite_meta = compile_presentation_sprites()
+        (BUILD / "pengo-phase6-sprites.inc").write_text(sprite_inc)
+        (BUILD / "pengo-phase6-keys.inc").write_text(key_inc)
+        if 0x33 in pages or 0x32 in pages:
+            raise ValueError("Phase 6 page ownership collides with existing pages")
+        pages[0x33] = sprite_page
+        expected_pages.update((0x20, 0x32, 0x33))
+    if mode < 6 and set(pages) != expected_pages:
         raise ValueError("invalid boot asset page ownership")
     if len(pages[0x3F]) % 2:
         raise ValueError("core asset payload must be word-aligned for the bootstrap copy")
@@ -171,6 +251,7 @@ def phase_assets(mode):
     (BUILD / "pengo-phase2-assets.inc").write_text("\n".join(tables) + "\n")
     resident = assemble("resident", "main.s", mode)
     low_module = b""
+    p6_low = b""
     if mode >= 4:
         labels = dict(re.findall(r"^Symbol: (\w+) .* = (\w+)$",
                                  (BUILD / "pengo-resident.map").read_text(), re.M))
@@ -189,39 +270,85 @@ def phase_assets(mode):
             raise ValueError("Phase 4 actor, HUD or fixed-code ranges overlap")
         (BUILD / "pengo-resident.bin").write_bytes(resident)
         (BUILD / "pengo-low-module.bin").write_bytes(low_module)
+    if mode >= 6:
+        defined = {f"PHASE{p}" for p in range(2, mode + 1)}
+        for inc_path in (ROOT / "src/dp.inc", BUILD / "pengo-phase6-sprites.inc",
+                         BUILD / "pengo-phase6-keys.inc", BUILD / "pengo-phase6-polish.inc",
+                         BUILD / 'pengo-phase6-tracks.inc'):
+            defined.update(re.findall(r"^([A-Za-z_]\w*)\b", inc_path.read_text(), re.M))
+        res_syms = export_symbols_inc(BUILD / "pengo-resident.map", BUILD / "pengo-resident-symbols.inc", defined)
+        p6_low = checked_payload("phase6-low", assemble("p6low", "p6_low.s", mode), 0x0500)
+        p6_low_syms = export_symbols_inc(BUILD / "pengo-p6low.map", BUILD / "pengo-p6low-symbols.inc",
+                                         defined | res_syms)
+        pages[0x33] = checked_payload("Phase 6 sprite prepare", assemble("p6prepare", "p6_prepare.s", mode), ASSETS_MAX)
+        (BUILD / "pengo-page-33.bin").write_bytes(pages[0x33])
+        pages[PLAYER_PAGE] = checked_payload('Phase 6 track player', assemble('p6tracks', 'p6_tracks.s', mode), ASSETS_MAX)
+        (BUILD / f'pengo-page-{PLAYER_PAGE:02x}.bin').write_bytes(pages[PLAYER_PAGE])
+        pages[0x20] = checked_payload("physical page $20", assemble("page20", "p6_page20.s", mode), ASSETS_MAX)
+        (BUILD / "pengo-page-20.bin").write_bytes(pages[0x20])
+        pages[0x32] = checked_payload("physical page $32", assemble("page32", "p6_page32.s", mode), ASSETS_MAX)
+        (BUILD / "pengo-page-32.bin").write_bytes(pages[0x32])
+        if set(pages) != expected_pages:
+            raise ValueError("invalid boot asset page ownership")
     resident = checked_payload("resident", resident, RESIDENT_MAX, b"\0\0")
     cart = Cartridge()
     for bank, signature in SIGNATURES.items():
         cart.put(f"bank-{bank}-signature", bank, SIGNATURE_OFFSET, signature)
-    cart.put("resident", 1, 0, resident, physical_page=0x3E)
-    cart.put("core-assets", 1, RESIDENT_MAX, pages[0x3F], physical_page=0x3F)
+    if mode < 6:
+        cart.put("resident", 1, 0, resident, physical_page=0x3E)
+        cart.put("core-assets", 1, RESIDENT_MAX, pages[0x3F], physical_page=0x3F)
     (BUILD / "pengo-assets.bin").write_bytes(pages[0x3F])
-    offsets = {2: SIGNATURE_OFFSET + 2, 3: SIGNATURE_OFFSET + 2}
+    bootstrap_limit = 0x0400 if mode >= 6 else 0x0800
+    offsets = {0: bootstrap_limit, 2: SIGNATURE_OFFSET + 2, 3: SIGNATURE_OFFSET + 2}
     lines = [f"BANK_{bank}_SIGNATURE equ ${value.hex()}" for bank, value in SIGNATURES.items()]
     lines += [f"BANK_SIGNATURE_ADDRESS equ ${0xC000 + SIGNATURE_OFFSET:04x}",
-              f"CORE_ASSET_BYTES equ {len(pages[0x3F])}", f"BOOT_STREAM_COUNT equ {len(pages) - 1}"]
-    if low_module:
+              f"CORE_ASSET_BYTES equ {len(pages[0x3F])}",
+              f"BOOT_STREAM_COUNT equ {len(pages) - 1 + (4 if mode >= 6 else 0)}"]
+    if mode >= 6:
+        offsets[1] = 0
+    if low_module and mode < 6:
         start = RESIDENT_MAX + len(pages[0x3F])
         cart.put("low-module", 1, start, low_module, destination=low_start)
+        if mode >= 6:
+            offsets[1] = start + len(low_module)
         lines.extend((f"LOW_MODULE_ROM equ ${0xC000 + start:04x}", f"LOW_MODULE_BYTES equ {len(low_module)}",
                       f"LOW_MODULE_RAM equ ${low_start:04x}"))
     lines.append("boot_stream_table")
-    for page, raw in sorted(pages.items()):
-        if page == 0x3F:
-            continue
-        packed = compress(bytes(raw))
-        name = f"scoped-page-{page:02x}"
-        verify_lzss(name, raw, packed)
-        bank = min(offsets, key=offsets.get)
+    streams = [(f'scoped-page-{page:02x}', page, 0xA000, bytes(raw))
+               for page, raw in sorted(pages.items()) if page != 0x3F]
+    if p6_low:
+        streams.append(('phase6-low-ram', 0x38, 0xB900, p6_low))
+    if mode >= 6:
+        streams.extend((('resident', 0x21, 0xA000, resident),
+                        ('core-assets', 0x22, 0xA000, bytes(pages[0x3F])),
+                        ('low-module', 0x38, 0xA800, low_module)))
+    packed_streams = {name: pack_boot(raw) for name, _, _, raw in streams}
+    placement = sorted(streams, key=lambda info: -len(packed_streams[info[0]])) if mode >= 6 else streams
+    phase6_banks = phase6_bank_assignment(placement, packed_streams, offsets) if mode >= 6 else {}
+    ranges = {}
+    for name, page, destination, raw in placement:
+        packed = packed_streams[name]
+        if unpack_boot(packed, len(raw)) != raw:
+            raise ValueError(f'{name}: boot compression round trip differs')
+        choices = [bank for bank in offsets if offsets[bank] + len(packed) <= READABLE]
+        if not choices:
+            raise ValueError(f'{name}: {len(packed)} compressed bytes do not fit in any cartridge bank')
+        bank = phase6_banks[name] if mode >= 6 else min(choices, key=lambda slot: (slot == 0, offsets[slot]))
         start = offsets[bank]
         end = start + len(packed)
-        cart.put(name, bank, start, packed, physical_page=page, expanded_size=len(raw),
-                 expanded_sha256=sha256(raw), destination=0xA000)
-        lines.extend((f"        fcb {bank},${page:02x}", f"        fdb ${0xC000 + start:04x},${0xC000 + end:04x}",
-                      f"        fdb $A000,${0xA000 + len(raw):04x}"))
+        physical = {'resident': 0x3E, 'core-assets': 0x3F}.get(name, page)
+        properties = dict(physical_page=physical) if name != 'low-module' else {}
+        cart.put(name, bank, start, packed, **properties, boot_page=page, expanded_size=len(raw),
+                 expanded_sha256=sha256(raw), destination=destination,
+                 compression='zx0-classic' if mode >= 6 else 'lzss')
+        ranges[name] = bank, start, end
         offsets[bank] = end
+    for name, page, destination, raw in streams:
+        bank, start, end = ranges[name]
+        lines.extend((f'        fcb {bank},${page:02x}', f'        fdb ${0xC000 + start:04x},${0xC000 + end:04x}',
+                      f'        fdb ${destination:04x},${destination + len(raw):04x}'))
     (BUILD / "pengo-boot-streams.inc").write_text("\n".join(lines) + "\n")
-    bootstrap = checked_payload("bootstrap", assemble("bootstrap", "gmc_bootstrap.s", mode), 0x0800, b"DK")
+    bootstrap = checked_payload("bootstrap", assemble("bootstrap", "gmc_bootstrap.s", mode), bootstrap_limit, b"DK")
     cart.put("bootstrap", 0, 0, bootstrap)
     occupied = [sum(segment['size'] for segment in cart.segments if segment['bank'] == bank) for bank in range(4)]
     remaining = 4 * READABLE - sum(occupied)
@@ -232,6 +359,7 @@ def phase_assets(mode):
         rom_readable_free_bytes=remaining,
         segments=sorted(cart.segments, key=lambda item: (item['bank'], item['start'])),
         assets=asset_manifest, game_phase=mode,
+        boot_compression="zx0-classic" if mode >= 6 else "lzss",
     )
     if mode < 5:
         manifest["phase5_audio_reserve_bytes"] = 3594
@@ -244,6 +372,14 @@ def phase_assets(mode):
         manifest["audio_compressed_bytes"] = sum(seg["size"] for seg in audio_segments)
         manifest["audio_expanded_bytes"] = sum(seg["expanded_size"] for seg in audio_segments)
         manifest["engine_bytes"] = int(labels["audio_engine_end"], 16) - int(labels["audio_engine_start"], 16)
+    if mode >= 6:
+        manifest["phase6_sprites"] = sprite_meta
+        manifest['phase6_tracks'] = track_meta
+        manifest['phase6_track_sprite_pages'] = {f'{page:02x}': dict(bytes=len(data), sha256=sha256(data))
+                                                  for page, data in track_sprites.items()}
+        manifest["phase6_low_bytes"] = len(p6_low)
+        manifest["phase6_page32_bytes"] = len(pages[0x32])
+        manifest["phase6_page33_bytes"] = len(pages[0x33])
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
     rom_path.write_bytes(cart.image)
     print(f"Built {len(cart.image)} bytes: resident {len(resident)}, low module {len(low_module)}, "
@@ -258,6 +394,7 @@ def main():
     mode.add_argument("--phase2", action="store_true")
     mode.add_argument("--phase3", action="store_true")
     mode.add_argument("--phase4", action="store_true")
+    mode.add_argument("--phase5", action="store_true")
     args = parser.parse_args()
     if args.phase1:
         BUILD = BUILD / "phase1"
@@ -271,8 +408,11 @@ def main():
     elif args.phase4:
         BUILD = BUILD / "phase4"
         phase_assets(4)
-    else:
+    elif args.phase5:
+        BUILD = BUILD / "phase5"
         phase_assets(5)
+    else:
+        phase_assets(6)
 
 
 if __name__ == "__main__":

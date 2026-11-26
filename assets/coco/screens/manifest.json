@@ -1,5 +1,71 @@
 [
   {
+    "screen-role": "attract-menu",
+    "source_map": "tiled/attract-title.tmx",
+    "arcade-reference": "MAME 0.220 pengo set 1 rev c title artwork and credited-start Pengo push animation; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8",
+    "hardware_width": 320,
+    "hardware_height": 225,
+    "content_height": 224,
+    "colour_mode": "CoCo 3 RGB, 16 palette slots",
+    "gime_palette": "",
+    "adaptation": "CoCo boot and attract-return menu with the authored 1ST START, OPTIONS and CREDITS rows; the Pengo pose and dropped T timing are traced from the credited MAME screen.",
+    "push_loop_period_frames": 13,
+    "push_animation_frames": [
+      4805,
+      4900
+    ],
+    "push_animation_source_tile": {
+      "character": "N",
+      "cells": {
+        "up": [
+          19,
+          14
+        ],
+        "down": [
+          19,
+          15
+        ]
+      }
+    },
+    "name": "attract-menu",
+    "map": "tiled/coco-attract-menu.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 5,
+    "palette_codes": [
+      0,
+      18,
+      27,
+      36,
+      63,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "a9d95eace73d4c955471af76d091683a301e1e6e23fd7937debde1becb988d7f",
+    "layer_names": [
+      "Background",
+      "Pengo Logo",
+      "Text Overlay",
+      "Footer / SEGA Mark"
+    ],
+    "objectgroup_names": [
+      "Initial Actors"
+    ],
+    "screen_role": "attract-menu",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c title artwork and credited-start Pengo push animation; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
+  },
+  {
     "strategy": "Unscaled main content centred; vertical spacing tightened",
     "content_box": [
       48,
@@ -33,7 +99,19 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 0,
-    "framebuffer_sha256": "803f0b09dea80286e05562c1a8ee3f16eccf16ff679ef54391843de3d75be771"
+    "framebuffer_sha256": "803f0b09dea80286e05562c1a8ee3f16eccf16ff679ef54391843de3d75be771",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Thanks Message",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Text Reveal Timing"
+    ],
+    "screen_role": "game-over-thanks",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 252-523; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Unscaled main content centred; vertical spacing tightened",
@@ -69,7 +147,24 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 2,
-    "framebuffer_sha256": "0e844b11cff5092318d2e2090e7028ab8f35baeabbcc06b0f07c152bc0847fef"
+    "framebuffer_sha256": "0e844b11cff5092318d2e2090e7028ab8f35baeabbcc06b0f07c152bc0847fef",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Pengo Logo",
+      "Character Cast & Points",
+      "Text Overlay",
+      "Footer / SEGA Mark"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Pengo & Sno-Bee Walk-On",
+      "Sno-Bee Title Wipe",
+      "Six Sno-Bees Revealing Logo",
+      "Diamond Block Animation"
+    ],
+    "screen_role": "animated-title-attract",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 649-1605; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Full arcade aurora fitted into existing sky; terrain and actors preserved; reflected edge extensions",
@@ -116,7 +211,18 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "ec82a236d4287a5444513f1755ebcc961fc052f6d2e2544b9d780673b4136c17"
+    "framebuffer_sha256": "ec82a236d4287a5444513f1755ebcc961fc052f6d2e2544b9d780673b4136c17",
+    "layer_names": [
+      "Original Ice Scene",
+      "Extended Left and Right Banks",
+      "Full Northern Lights"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Actor Paths"
+    ],
+    "screen_role": "ice-floe-attract",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 1606-2405; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
@@ -159,7 +265,147 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 5,
-    "framebuffer_sha256": "d002d57e091c1b7628d8867fe120b5fba686a0f2b2ec2f636f771eeac68feef2"
+    "framebuffer_sha256": "d002d57e091c1b7628d8867fe120b5fba686a0f2b2ec2f636f771eeac68feef2",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Maze Border",
+      "Maze Ice Blocks",
+      "Diamond Blocks",
+      "CoCo Side HUD - Lives",
+      "CoCo Side HUD - Bees",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Pengo Demo Path",
+      "Sno-Bee Demo Paths",
+      "Demo Block Events"
+    ],
+    "screen_role": "attract-demo-alias",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 2407-5672; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
+  },
+  {
+    "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
+    "maze_box": [
+      8,
+      0,
+      256,
+      224
+    ],
+    "status_box": [
+      264,
+      0,
+      56,
+      224
+    ],
+    "bee_count": 4,
+    "status_note": "Score labels held visible rather than reproducing the captured blink phase",
+    "name": "attract-demo-horiz",
+    "map": "tiled/coco-attract-demo-horiz.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      9,
+      63,
+      27,
+      18,
+      52,
+      36,
+      53,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 6,
+    "framebuffer_sha256": "3e1babc595c93ecbac214443142b81b398ad2d4a1c97103ca975ad6b9d5241e8",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Maze Border",
+      "Maze Ice Blocks",
+      "Diamond Blocks",
+      "CoCo Side HUD - Lives",
+      "CoCo Side HUD - Bees",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Pengo Demo Path",
+      "Sno-Bee Demo Paths",
+      "Demo Block Events"
+    ],
+    "screen_role": "attract-demo",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 8976-11742; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
+  },
+  {
+    "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
+    "maze_box": [
+      8,
+      0,
+      256,
+      224
+    ],
+    "status_box": [
+      264,
+      0,
+      56,
+      224
+    ],
+    "bee_count": 4,
+    "status_note": "Score labels held visible rather than reproducing the captured blink phase",
+    "name": "attract-demo-vert",
+    "map": "tiled/coco-attract-demo-vert.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 8,
+    "palette_codes": [
+      0,
+      9,
+      63,
+      27,
+      52,
+      18,
+      36,
+      53,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 5,
+    "framebuffer_sha256": "d002d57e091c1b7628d8867fe120b5fba686a0f2b2ec2f636f771eeac68feef2",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Maze Border",
+      "Maze Ice Blocks",
+      "Diamond Blocks",
+      "CoCo Side HUD - Lives",
+      "CoCo Side HUD - Bees",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Pengo Demo Path",
+      "Sno-Bee Demo Paths",
+      "Demo Block Events"
+    ],
+    "screen_role": "attract-demo",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 2407-5672; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
@@ -202,7 +448,22 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 1,
-    "framebuffer_sha256": "be17a18e783aeb0476fc0541611c6f2c5a32b2476835fb7bfc5c81602e897e7c"
+    "framebuffer_sha256": "be17a18e783aeb0476fc0541611c6f2c5a32b2476835fb7bfc5c81602e897e7c",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Maze Border",
+      "Maze Ice Blocks",
+      "Diamond Blocks",
+      "CoCo Side HUD - Lives",
+      "CoCo Side HUD - Bees",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors"
+    ],
+    "screen_role": "gameplay",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
@@ -245,31 +506,53 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 4,
-    "framebuffer_sha256": "9c058441b5523fc33d2f13ac01db48efc1195287175bb9b7e804af2e28128f20"
+    "framebuffer_sha256": "9c058441b5523fc33d2f13ac01db48efc1195287175bb9b7e804af2e28128f20",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Maze Border",
+      "Maze Ice Blocks",
+      "Diamond Blocks",
+      "CoCo Side HUD - Lives",
+      "CoCo Side HUD - Bees",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors"
+    ],
+    "screen_role": "gameplay",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
-    "strategy": "Unscaled main content centred; vertical spacing tightened",
-    "content_box": [
-      48,
+    "strategy": "Clockwise maze rotation; all actor positions rotated, actor art upright",
+    "maze_box": [
+      8,
       0,
-      224,
+      256,
       224
     ],
-    "black_side_margins": 48,
+    "status_box": [
+      264,
+      0,
+      56,
+      224
+    ],
+    "bee_count": 6,
+    "status_note": "Score labels held visible rather than reproducing the captured blink phase",
     "name": "player-ready",
     "map": "tiled/coco-player-ready.tmx",
     "width": 320,
     "height": 225,
-    "colour_count": 7,
+    "colour_count": 8,
     "palette_codes": [
       0,
+      9,
       63,
       27,
       18,
       36,
-      54,
       53,
-      0,
+      54,
       0,
       0,
       0,
@@ -280,134 +563,26 @@
       0
     ],
     "framebuffer_bytes": 36000,
-    "sprite_count": 0,
-    "framebuffer_sha256": "af212db718385709a472ef4b774f3c00a58a68210d4a3627ee56659472be0b73"
+    "sprite_count": 1,
+    "framebuffer_sha256": "9dacfdbdf0e383de292e2c482305d5eb0a663f53371fa74c37cd94c10f5633ef",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Maze Border",
+      "Maze Ice Blocks",
+      "Diamond Blocks",
+      "CoCo Side HUD - Lives",
+      "CoCo Side HUD - Bees",
+      "Footer",
+      "Ready Overlay"
+    ],
+    "objectgroup_names": [
+      "Initial Actors"
+    ],
+    "screen_role": "player-ready-gameplay",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
-    "strategy": "Credited start content centred at native tile size; source rows 0\u201327 retained",
-    "content_box": [
-      48,
-      0,
-      224,
-      224
-    ],
-    "black_side_margins": 48,
-    "source_row_map": [
-      [
-        0,
-        0
-      ],
-      [
-        1,
-        1
-      ],
-      [
-        2,
-        2
-      ],
-      [
-        3,
-        3
-      ],
-      [
-        4,
-        4
-      ],
-      [
-        5,
-        5
-      ],
-      [
-        6,
-        6
-      ],
-      [
-        7,
-        7
-      ],
-      [
-        8,
-        8
-      ],
-      [
-        9,
-        9
-      ],
-      [
-        10,
-        10
-      ],
-      [
-        11,
-        11
-      ],
-      [
-        12,
-        12
-      ],
-      [
-        13,
-        13
-      ],
-      [
-        14,
-        14
-      ],
-      [
-        15,
-        15
-      ],
-      [
-        16,
-        16
-      ],
-      [
-        17,
-        17
-      ],
-      [
-        18,
-        18
-      ],
-      [
-        19,
-        19
-      ],
-      [
-        20,
-        20
-      ],
-      [
-        21,
-        21
-      ],
-      [
-        22,
-        22
-      ],
-      [
-        23,
-        23
-      ],
-      [
-        24,
-        24
-      ],
-      [
-        25,
-        25
-      ],
-      [
-        26,
-        26
-      ],
-      [
-        27,
-        27
-      ]
-    ],
-    "actor_x_offset": 48,
-    "actor_y_offset": 0,
     "name": "credit-start",
     "map": "tiled/coco-credit-start.tmx",
     "width": 320,
@@ -415,11 +590,11 @@
     "colour_count": 6,
     "palette_codes": [
       0,
+      27,
       63,
       54,
-      18,
-      27,
       36,
+      18,
       0,
       0,
       0,
@@ -433,7 +608,62 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 1,
-    "framebuffer_sha256": "cbd10a488b1fa6c1e4b413cadb94fdee562360b9913c4b97850c8a556f12aadf"
+    "framebuffer_sha256": "d5a5a84d1d1c8c029bf1b652518d43c6e5f98939d436c35d770deef1228feeb1",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Start Prompts",
+      "Options Prompt",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Push Animation"
+    ],
+    "screen_role": "free-start-main",
+    "arcade_reference": "Arcade credited start map tiled/credit-start.tmx; free-start prompts and Pengo push anchor are CoCo adaptations; prompt placement adapted from the credited start map"
+  },
+  {
+    "name": "act-clear-odd",
+    "map": "tiled/coco-act-clear-odd.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 6,
+    "palette_codes": [
+      0,
+      27,
+      54,
+      63,
+      36,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 1,
+    "framebuffer_sha256": "a74901b1126d74d9c619d64b0d01f55a6a0c4121696058e11e654a0a3d8b0ced",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "odd-act-clear",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 1500-2123; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Initials and ranking rows centred at native tile size; blank vertical rows compacted",
@@ -509,7 +739,103 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 0,
-    "framebuffer_sha256": "c8855f75df4a7792ddcd0e76999ef6f8ee9b79a1083fbc7998997f4b36f6bc35"
+    "framebuffer_sha256": "c8855f75df4a7792ddcd0e76999ef6f8ee9b79a1083fbc7998997f4b36f6bc35",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Ranking Header",
+      "Ranking Table",
+      "Initials Entry Overlay",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "High Score Data Layout"
+    ],
+    "screen_role": "ranking-entry",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
+  },
+  {
+    "name": "options",
+    "map": "tiled/coco-options.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 4,
+    "palette_codes": [
+      0,
+      27,
+      63,
+      54,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 0,
+    "framebuffer_sha256": "ca696c3d3207c2e01ec39517c9feb63d7a9ffc6808d32cdf419e177e6a354b89",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Menu Labels",
+      "Menu Values",
+      "Selected Option",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors"
+    ],
+    "screen_role": "options-menu",
+    "arcade_reference": "Existing Pengo character glyph atlas; menu text and values are CoCo-authored, not an arcade capture"
+  },
+  {
+    "name": "keybinds",
+    "map": "tiled/coco-keybinds.tmx",
+    "width": 320,
+    "height": 225,
+    "colour_count": 6,
+    "palette_codes": [
+      0,
+      27,
+      63,
+      38,
+      54,
+      36,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "framebuffer_bytes": 36000,
+    "sprite_count": 0,
+    "framebuffer_sha256": "37a12ac5fb5a9aff6c169a2654e6725f7547fb8d0b6d1fe84510a7636b567e86",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Menu Labels",
+      "Menu Values",
+      "Selected Option",
+      "Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors"
+    ],
+    "screen_role": "keybind-menu",
+    "arcade_reference": "Existing Pengo character glyph atlas; menu text and values are CoCo-authored, not an arcade capture"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -609,7 +935,21 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "39528ee347ab8020008c98914ebf65c1272e5df2f01675c5712cdd92fa3d9b32"
+    "framebuffer_sha256": "39528ee347ab8020008c98914ebf65c1272e5df2f01675c5712cdd92fa3d9b32",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 2124-2683; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -709,7 +1049,21 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "985095944f7520f6436ad4133b7070c184f335e21fa4456ce885d1b519328dca"
+    "framebuffer_sha256": "985095944f7520f6436ad4133b7070c184f335e21fa4456ce885d1b519328dca",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 3580-4101; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -809,7 +1163,21 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "9a1db13dbcdf1b7a3cae127c33dd9d0770d85f54c937da2ec541b48f6b8fce8b"
+    "framebuffer_sha256": "9a1db13dbcdf1b7a3cae127c33dd9d0770d85f54c937da2ec541b48f6b8fce8b",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 5060-5645; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -909,7 +1277,21 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "58b11a8c63afe0e4f59a43183f40561cae109df0acc36864a1b197648ea7d616"
+    "framebuffer_sha256": "58b11a8c63afe0e4f59a43183f40561cae109df0acc36864a1b197648ea7d616",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 6542-7081; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -1009,7 +1391,21 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "0195503ae0f6fd507a7e4d67abcce283c1fa1572910f873a98ef4bf2f31b6a32"
+    "framebuffer_sha256": "0195503ae0f6fd507a7e4d67abcce283c1fa1572910f873a98ef4bf2f31b6a32",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 7977-8393; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -1109,7 +1505,21 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "4a9347c709b80cba44e7f4e62bb96d05efd70bc8224d267984205f87f318d355"
+    "framebuffer_sha256": "4a9347c709b80cba44e7f4e62bb96d05efd70bc8224d267984205f87f318d355",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 9288-9711; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -1209,7 +1619,21 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 6,
-    "framebuffer_sha256": "12f8c98f58ba2dde1189bce2294381f27fbb99c0b5cb86b7379f20993866e4f6"
+    "framebuffer_sha256": "12f8c98f58ba2dde1189bce2294381f27fbb99c0b5cb86b7379f20993866e4f6",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 10607-11023; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   },
   {
     "strategy": "Bonus table rows compacted at native tile size; actors shifted up 8 pixels; footer retained",
@@ -1309,6 +1733,20 @@
     ],
     "framebuffer_bytes": 36000,
     "sprite_count": 5,
-    "framebuffer_sha256": "ddb56c6566258ad4bbf2d026d240694808e5ec0b5e3da62f179430eb89302592"
+    "framebuffer_sha256": "ddb56c6566258ad4bbf2d026d240694808e5ec0b5e3da62f179430eb89302592",
+    "layer_names": [
+      "Background",
+      "Top Score Strip",
+      "Life Indicators",
+      "Time & Bonus Table",
+      "Bonus Highlight",
+      "Act & Footer"
+    ],
+    "objectgroup_names": [
+      "Initial Actors",
+      "Intermission Paths"
+    ],
+    "screen_role": "even-act-intermission",
+    "arcade_reference": "MAME 0.220 pengo set 1 rev c; MAME frames 11856-12279; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8"
   }
 ]

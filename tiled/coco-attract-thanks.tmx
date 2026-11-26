@@ -1,35 +1,26 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="40" height="28" tilewidth="8" tileheight="8" infinite="0" backgroundcolor="#000000"><properties><property name="source_map" value="attract-thanks.tmx" /><property name="hardware_width" value="320" /><property name="hardware_height" value="225" /><property name="content_height" value="224" /><property name="colour_mode" value="CoCo 3 RGB, 16 palette slots" /><property name="gime_palette" value="00,3F,1B,00,00,00,00,00,00,00,00,00,00,00,00,00" /><property name="layout_strategy" value="Unscaled main content centred; vertical spacing tightened" /></properties><tileset firstgid="1" source="coco-chars.tsx" /><tileset firstgid="65537" source="coco-sprites.tsx" /><layer id="1" name="Centred main content" width="40" height="28"><data encoding="csv">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="40" height="28" tilewidth="8" tileheight="8" infinite="0" nextlayerid="7" nextobjectid="30" backgroundcolor="#000000">
+  <properties>
+    <property name="screen-role" value="game-over-thanks" />
+    <property name="source_map" value="tiled/attract-thanks.tmx" />
+    <property name="arcade-reference" value="MAME 0.220 pengo set 1 rev c; MAME frames 252-523; ROM SHA256 c5e17040c5cdb63e1bbc7e015bd00fb1eedbe7f0bf36bdccdac65104c0c596d8" />
+    <property name="hardware_width" value="320" />
+    <property name="hardware_height" value="225" />
+    <property name="content_height" value="224" />
+    <property name="colour_mode" value="CoCo 3 RGB, 16 palette slots" />
+    <property name="gime_palette" value="00,3F,1B,00,00,00,00,00,00,00,00,00,00,00,00,00" />
+    <property name="adaptation" value="Use only after Game Over. Text reveal positions record first matching MAME tile-RAM frames; no attract-loop placement is inferred." />
+    <property name="placement" value="Game Over only" />
+    <property name="message_reveal" value="left-to-right character-cell reveal; 29 measured cells" />
+  </properties>
+  <tileset firstgid="1" source="coco-chars.tsx" />
+  <tileset firstgid="65537" source="coco-sprites.tsx" />
+  <layer id="1" name="Background" width="40" height="28">
+    <properties>
+      <property name="zero_cells" value="transparent" />
+    </properties>
+    <data encoding="csv">
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,33,33,8225,8225,8225,8277,8265,8258,8271,8268,8276,8225,8263,8272,8275,8225,8273,8269,8258,8282,8266,8271,8264,8251,8225,8225,33,33,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,33,33,8225,8225,8225,8225,8225,8277,8275,8282,8225,8272,8271,8260,8262,8225,8270,8272,8275,8262,8225,8254,8225,8225,8225,8225,8225,33,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-</data></layer><layer id="2" name="Arcade status" width="40" height="28"><data encoding="csv">
-0,0,0,0,0,0,33,8754,8785,8225,8225,8225,8225,8225,8241,8737,8777,8778,8225,8243,8241,8241,8241,8241,8737,8755,8785,8225,8225,8225,8225,8225,8241,33,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -57,4 +48,436 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-</data></layer><objectgroup id="3" name="Characters" draworder="index" /></map>
+</data>
+  </layer>
+  <layer id="2" name="Top Score Strip" width="40" height="28">
+    <properties>
+      <property name="zero_cells" value="transparent" />
+    </properties>
+    <data encoding="csv">
+0,0,0,0,0,0,0,8754,8785,0,0,0,0,0,8241,0,8777,8778,0,8243,8241,8241,8241,8241,0,8755,8785,0,0,0,0,0,8241,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="3" name="Thanks Message" width="40" height="28">
+    <properties>
+      <property name="zero_cells" value="transparent" />
+    </properties>
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,8277,8265,8258,8271,8268,8276,0,8263,8272,8275,0,8273,8269,8258,8282,8266,8271,8264,8251,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,8277,8275,8282,0,8272,8271,8260,8262,0,8270,8272,8275,8262,0,8254,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <layer id="4" name="Footer" width="40" height="28">
+    <properties>
+      <property name="zero_cells" value="transparent" />
+    </properties>
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="5" name="Initial Actors" draworder="index" />
+  <objectgroup id="6" name="Text Reveal Timing" draworder="index">
+    <properties>
+      <property name="source" value="MAME 0.220 character tile RAM; first matching frame" />
+    </properties>
+    <object name="Reveal cell 1" x="88" y="96" width="0" height="0" id="1">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="84" />
+        <property name="character_index" value="5" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="84" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 2" x="96" y="96" width="0" height="0" id="2">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="88" />
+        <property name="character_index" value="6" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="72" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 3" x="104" y="96" width="0" height="0" id="3">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="92" />
+        <property name="character_index" value="7" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="65" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 4" x="112" y="96" width="0" height="0" id="4">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="96" />
+        <property name="character_index" value="8" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="78" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 5" x="120" y="96" width="0" height="0" id="5">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="100" />
+        <property name="character_index" value="9" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="75" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 6" x="128" y="96" width="0" height="0" id="6">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="104" />
+        <property name="character_index" value="10" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="83" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 7" x="144" y="96" width="0" height="0" id="7">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="112" />
+        <property name="character_index" value="12" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="70" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 8" x="152" y="96" width="0" height="0" id="8">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="116" />
+        <property name="character_index" value="13" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="79" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 9" x="160" y="96" width="0" height="0" id="9">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="120" />
+        <property name="character_index" value="14" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="82" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 10" x="176" y="96" width="0" height="0" id="10">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="128" />
+        <property name="character_index" value="16" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="80" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 11" x="184" y="96" width="0" height="0" id="11">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="132" />
+        <property name="character_index" value="17" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="76" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 12" x="192" y="96" width="0" height="0" id="12">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="136" />
+        <property name="character_index" value="18" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="65" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 13" x="200" y="96" width="0" height="0" id="13">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="140" />
+        <property name="character_index" value="19" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="89" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 14" x="208" y="96" width="0" height="0" id="14">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="144" />
+        <property name="character_index" value="20" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="73" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 15" x="216" y="96" width="0" height="0" id="15">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="148" />
+        <property name="character_index" value="21" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="78" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 16" x="224" y="96" width="0" height="0" id="16">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="152" />
+        <property name="character_index" value="22" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="71" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 17" x="232" y="96" width="0" height="0" id="17">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="156" />
+        <property name="character_index" value="23" />
+        <property name="source_row" value="15" />
+        <property name="tile_id" value="58" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 18" x="104" y="120" width="0" height="0" id="18">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="252" />
+        <property name="character_index" value="7" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="84" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 19" x="112" y="120" width="0" height="0" id="19">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="256" />
+        <property name="character_index" value="8" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="82" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 20" x="120" y="120" width="0" height="0" id="20">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="260" />
+        <property name="character_index" value="9" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="89" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 21" x="136" y="120" width="0" height="0" id="21">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="268" />
+        <property name="character_index" value="11" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="79" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 22" x="144" y="120" width="0" height="0" id="22">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="272" />
+        <property name="character_index" value="12" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="78" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 23" x="152" y="120" width="0" height="0" id="23">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="276" />
+        <property name="character_index" value="13" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="67" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 24" x="160" y="120" width="0" height="0" id="24">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="280" />
+        <property name="character_index" value="14" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="69" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 25" x="176" y="120" width="0" height="0" id="25">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="288" />
+        <property name="character_index" value="16" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="77" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 26" x="184" y="120" width="0" height="0" id="26">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="292" />
+        <property name="character_index" value="17" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="79" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 27" x="192" y="120" width="0" height="0" id="27">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="296" />
+        <property name="character_index" value="18" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="82" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 28" x="200" y="120" width="0" height="0" id="28">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="300" />
+        <property name="character_index" value="19" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="69" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+    <object name="Reveal cell 29" x="216" y="120" width="0" height="0" id="29">
+      <properties>
+        <property name="event" value="character-cell-visible" />
+        <property name="frame" value="308" />
+        <property name="character_index" value="21" />
+        <property name="source_row" value="18" />
+        <property name="tile_id" value="61" />
+        <property name="source" value="MAME 0.220 tile RAM" />
+      </properties>
+      <point />
+    </object>
+  </objectgroup>
+</map>

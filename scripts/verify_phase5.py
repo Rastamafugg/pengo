@@ -27,8 +27,11 @@ from verify_phase4 import (
     SHRINK, SQUASH, STUN, WALK, Game, board, fixture,
 )
 
+BUILD = BUILD / "phase5"
 ROM = BUILD / "pengo.rom"
 RECEIPT = BUILD / "phase5-verification.json"
+platform.BUILD = BUILD
+platform.ROM = ROM
 BOOT_OK = platform.BOOT_OK[:-1] + bytes((11,))
 MUTE = [0x9F, 0xBF, 0xDF, 0xFF]
 
@@ -752,12 +755,12 @@ def run_regressions(args):
     subprocess.run(["bash", "scripts/build.sh", "verify-gmc-audio", "--xroar", args.xroar,
                     "--mame", args.mame, "--mame-rompath", str(args.mame_rompath)],
                    cwd=ROOT, env=env, check=True)
-    gmc_audio = json.loads((BUILD / "gmc-audio/verification.json").read_text())
+    gmc_audio = json.loads((BUILD.parent / "gmc-audio/verification.json").read_text())
     require(gmc_audio["status"] == "pass", "verify-gmc-audio failed")
     subprocess.run(["bash", "scripts/build.sh", "verify-phase4", "--xroar", args.xroar,
                     "--mame", args.mame, "--mame-rompath", str(args.mame_rompath)],
                    cwd=ROOT, env=env, check=True)
-    phase4 = json.loads((BUILD / "phase4/phase4-verification.json").read_text())
+    phase4 = json.loads((BUILD.parent / "phase4/phase4-verification.json").read_text())
     require(phase4["status"] == "pass", "verify-phase4 failed")
     return dict(verify_gmc_audio="pass", verify_phase4="pass", **phase4["regressions"])
 

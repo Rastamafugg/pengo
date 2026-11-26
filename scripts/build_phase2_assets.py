@@ -36,6 +36,12 @@ SCREEN_GROUPS = {
     0x3A: ("attract-title", "gameplay-start", "player-ready", "highscore-entry", "credit-start"),
     0x3B: (*[f"intermission-act-{act}" for act in range(2, 17, 2)], "gameplay", "attract-demo"),
 }
+PRESENTATION_SCREEN_GROUPS = {
+    0x39: SCREEN_GROUPS[0x39],
+    0x3A: ("attract-title", "highscore-entry", "attract-menu"),
+    0x1F: ("attract-demo-vert", "attract-demo-horiz", "player-ready"),
+    0x3B: (*SCREEN_GROUPS[0x3B][:-1], "gameplay-start", "act-clear-odd"),
+}
 
 
 def u16(value):
@@ -272,7 +278,43 @@ def read_screen(name):
             if gid & 0x0FFFFFFF:
                 cell = tile(gid)
                 frame.paste(cell, ((index % 40) * 8, (index // 40) * 8), cell)
+    if name in ('attract-demo-horiz', 'attract-demo-vert'):
+        from build_phase6_events import events
+        snapshot = int(tmx.find("properties/property[@name='snapshot_frame']").get('value'))
+        for event in reversed(events(tmx)):
+            if int(event['frame']) > snapshot:
+                continue
+            for col, row, sx, sy, old_gid, _ in __import__('json').loads(event['changes']):
+                cell = tile(old_gid | 0xA0000000)
+                frame.paste(cell, ((2 + col*2 + sx)*8, (1 + row*2 + sy)*8), cell)
+    if name == 'attract-menu':
+        for obj in tmx.findall("objectgroup[@name='Initial Actors']/object"):
+            if obj.find("properties/property[@name='keyframes']") is not None:
+                continue
+            gid = int(obj.get('gid'))
+            base = gid & 0x0FFFFFFF
+            first, columns, count, width, height, sheet = next(item for item in reversed(tilesets) if item[0] <= base)
+            index = base - first
+            xx, yy = index % columns * 16, index // columns * 16
+            cell = sheet.crop((xx, yy, xx + 16, yy + 16))
+            if gid & 0x80000000:
+                cell = cell.transpose(Image.FLIP_LEFT_RIGHT)
+            if gid & 0x40000000:
+                cell = cell.transpose(Image.FLIP_TOP_BOTTOM)
+            frame.paste(cell, (int(obj.get('x')), int(obj.get('y')) - 16), cell)
     return frame
+
+
+def screen_gids(name):
+    root = ET.parse(ROOT / 'tiled' / f'coco-{name}.tmx').getroot()
+    gids = [0] * 1120
+    for layer in root.findall('layer'):
+        if layer.get('visible') != '0':
+            cells = list(map(int, layer.find('data').text.split(',')))
+            if len(cells) != len(gids):
+                raise ValueError(f'{name}: invalid tile layer size')
+            gids = [cell or previous for cell, previous in zip(cells, gids)]
+    return gids
 
 
 def screen_tiles(name, palette):
@@ -342,8 +384,40 @@ def decode_screen(data, address, size):
                               for row in range(0, 32, 4) for col in range(40)) + bytes(160)
 
 
-def cold_page(names, gameplay):
-    prepared = {name: screen_tiles(name, gameplay if name != "attract-curtain" else ()) for name in names}
+def cold_page(names, gameplay, presentation_palettes=False):
+    prepared = {}
+    for name in names:
+        act_end = name.startswith('intermission-act-') or name == 'act-clear-odd'
+        if presentation_palettes and act_end:
+            palette_prop = ET.parse(ROOT / 'tiled' / f'coco-{name}.tmx').find("properties/property[@name='gime_palette']")
+            palette = bytes(int(value, 16) for value in palette_prop.get('value').split(','))
+        elif presentation_palettes and name not in ("gameplay", "gameplay-start"):
+            palette_name = name
+            palette = (ROOT / "assets/coco/screens" / f"{palette_name}.pal").read_bytes()
+        else:
+            palette = gameplay if name != "attract-curtain" else ()
+        palette, tiles, reference = screen_tiles(name, palette)
+        if presentation_palettes and name == 'attract-title':
+            for row in range(2,10):
+                for col in range(11,29):
+                    tiles[row*40+col] = bytes(32)
+            reference = b''.join(tiles[row*40+col][start:start+4] for row in range(28)
+                                 for start in range(0,32,4) for col in range(40)) + bytes(160)
+        if presentation_palettes and act_end:
+            if palette[1:3] != bytes((0x1B, 0x36)) or 0x3F not in palette:
+                raise ValueError(f'{name}: expected cyan/yellow bonus slots and a white numeric slot')
+            for row in range(6, 17, 2):
+                for index in range(row * 40 + 8, row * 40 + 32):
+                    normalized = []
+                    for byte in tiles[index]:
+                        for color in (byte >> 4, byte & 15):
+                            if color not in (0, 1, 2):
+                                raise ValueError(f'{name}: unexpected bonus row palette index {color}')
+                            normalized.append(int(bool(color)))
+                    tiles[index] = packed(normalized)
+            reference = b''.join(b''.join(tiles[row * 40 + col][start:start + 4] for col in range(40))
+                                 for row in range(28) for start in range(0, 32, 4)) + bytes(160)
+        prepared[name] = palette, tiles, reference
     atlas = {tile: index for index, tile in enumerate(dict.fromkeys(
         tile for _, tiles, _ in prepared.values() for tile in tiles))}
     rows = {row: WINDOW + index * 4 for index, row in enumerate(dict.fromkeys(
@@ -465,7 +539,7 @@ def pengo_overlay_code():
     return overlay_code("pengo_walk_")
 
 
-def make_assets(fast_walkers=False):
+def make_assets(fast_walkers=False, presentation_palettes=False):
     act_palettes = palettes()
     core = bytearray(b"".join(act_palettes))
     lines = ["GAMEPLAY_PALETTES equ $E000", f"BEE_BODY equ {BODY_SLOT}"]
@@ -494,9 +568,13 @@ def make_assets(fast_walkers=False):
         for version in record["versions"]:
             lines.extend((f"        fcb ${version['page']:02x}", f"        fdb ${version['address']:04x}"))
     screens = {}
-    for page, names in SCREEN_GROUPS.items():
-        pages[page], records = cold_page(names, act_palettes[0])
+    groups = PRESENTATION_SCREEN_GROUPS if presentation_palettes else SCREEN_GROUPS
+    for page, names in groups.items():
+        pages[page], records = cold_page(names, act_palettes[0], presentation_palettes)
         screens.update({name: dict(page=page, **record) for name, record in records.items()})
+    # Preserve screen IDs when presentation palettes require regrouping the recipes.
+    original_order = [name for group in SCREEN_GROUPS.values() for name in group if name in screens]
+    screens = {name: screens[name] for name in (*original_order, *(name for name in screens if name not in original_order))}
     for index, name in enumerate(screens):
         lines.append(f"SCREEN_{name.upper().replace('-', '_')} equ {index}")
     lines.append("screen_table")
@@ -506,8 +584,7 @@ def make_assets(fast_walkers=False):
         lines.append("hud_pixel_offsets")
         for row in range(28):
             lines.append("        fdb " + ",".join(f"${0x2000 + 132 + row * 1280 + col * 4:04x}" for col in range(7)))
-    source = ET.parse(ROOT / "tiled/coco-gameplay-start.tmx").getroot()
-    board = list(map(int, source.find("layer/data").text.split(",")))
+    board = screen_gids('gameplay-start')
     lines.append("fixture_grid")
     for row in range(13):
         cells = []
@@ -515,7 +592,7 @@ def make_assets(fast_walkers=False):
             index = (1 + row * 2) * 40 + 2 + col * 2
             quartet = tuple(((board[index + offset] & 0x0FFFFfff) - 1) % 512 for offset in (0, 1, 40, 41))
             try:
-                cells.append({(32, 32, 32, 32): "EMPTY", (26, 24, 27, 25): "ICE",
+                cells.append({(511, 511, 511, 511): "EMPTY", (32, 32, 32, 32): "EMPTY", (26, 24, 27, 25): "ICE",
                               (30, 28, 31, 29): "DIAMOND"}[quartet])
             except KeyError as error:
                 raise ValueError(f"fixture cell {col},{row}: unsupported tile quartet {quartet}") from error
